@@ -1,0 +1,147 @@
+{
+  "holdout": "D25_Nov_154914",
+  "pool": [
+    "D25_Nov_153152",
+    "D25_Nov_153448",
+    "D25_Nov_153802",
+    "D25_Nov_154021",
+    "D25_Nov_154302",
+    "D25_Nov_154536"
+  ],
+  "mapping": [
+    6,
+    7,
+    8,
+    5,
+    4
+  ],
+  "gesture_names": [
+    "Utah left / Meta in",
+    "Utah right / Meta out",
+    "Utah up / Meta up",
+    "Utah down / Meta down",
+    "Utah press / Meta click"
+  ],
+  "mapping_status": "Left/right correspondence supplied explicitly; physical equivalence not verified by this script; press/click assumed equivalent.",
+  "alignment_classes": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train_count": 239,
+  "val_count": 60,
+  "meta_count": 6000,
+  "validation_selection": "accuracy, then negative cross entropy; no test used in selection",
+  "features": [
+    "MAV",
+    "MFL (log10 L2 difference norm)",
+    "ridge AR4",
+    "soft histogram (9 bins)"
+  ],
+  "segmentation": {
+    "window_samples": 500,
+    "sample_rate": 2000,
+    "overlap": 0,
+    "feature_values_per_row": 15
+  },
+  "coverage": {
+    "utah_train_input": {
+      "0": {
+        "trials": 48,
+        "feature_rows": 2688
+      },
+      "1": {
+        "trials": 48,
+        "feature_rows": 2688
+      },
+      "2": {
+        "trials": 48,
+        "feature_rows": 2688
+      },
+      "3": {
+        "trials": 48,
+        "feature_rows": 2688
+      },
+      "4": {
+        "trials": 47,
+        "feature_rows": 2632
+      }
+    },
+    "meta_reference": {
+      "0": {
+        "trials": 1200,
+        "feature_rows": 76800
+      },
+      "1": {
+        "trials": 1200,
+        "feature_rows": 76800
+      },
+      "2": {
+        "trials": 1200,
+        "feature_rows": 76800
+      },
+      "3": {
+        "trials": 1200,
+        "feature_rows": 76800
+      },
+      "4": {
+        "trials": 1200,
+        "feature_rows": 76800
+      }
+    }
+  },
+  "distribution_scope": "Meta full reference pool per gesture; adapted Utah moments per gesture within each batch",
+  "histogram_scale": 28.9598331451416,
+  "reference_mean": [
+    7.771988868713379,
+    1.957951545715332,
+    1.3170502185821533,
+    -0.5640166401863098,
+    0.09261492639780045,
+    -0.06853305548429489,
+    0.0259886234998703,
+    0.018573233857750893,
+    0.048864416778087616,
+    0.19207194447517395,
+    0.4354020953178406,
+    0.18697074055671692,
+    0.047327328473329544,
+    0.01823062263429165,
+    0.02657099813222885
+  ],
+  "reference_std": [
+    8.222027778625488,
+    0.303322434425354,
+    0.3690989017486572,
+    0.4895820915699005,
+    0.2662672996520996,
+    0.08858964592218399,
+    0.04847537726163864,
+    0.02042989619076252,
+    0.03204593434929848,
+    0.030737023800611496,
+    0.14845123887062073,
+    0.029296062886714935,
+    0.029919933527708054,
+    0.019122641533613205,
+    0.046843886375427246
+  ],
+  "mean_weight": 0.0,
+  "cov_weight": 0.0,
+  "centering_caveat": "Meta reference is prompt-centered; Utah is burst-centered.",
+  "objective": "CE + sum of group weights times (squared mean difference + squared sample SD difference)",
+  "moment_weights": [
+    0.10000000149011612,
+    0.10000000149011612,
+    0.10000000149011612,
+    0.10000000149011612
+  ],
+  "moment_groups": [
+    "MAV",
+    "MFL",
+    "AR4",
+    "histogram"
+  ]
+}

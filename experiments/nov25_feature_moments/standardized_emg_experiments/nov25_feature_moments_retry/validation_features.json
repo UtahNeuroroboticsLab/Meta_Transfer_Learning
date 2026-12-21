@@ -1,0 +1,242 @@
+{
+  "Utah left / Meta in": {
+    "Native-scale RMS": {
+      "input_to_meta": 8.656608462333681,
+      "output_to_meta": 5.976205229759216,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Welch median frequency (Hz)": {
+      "input_to_meta": 17.903645833333332,
+      "output_to_meta": 199.21875,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "AR cepstral coefficient 5": {
+      "input_to_meta": 0.008219098827491205,
+      "output_to_meta": 0.09216553779939812,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Burst active time (ms)": {
+      "input_to_meta": 56.041666666666664,
+      "output_to_meta": 99.74999999999999,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "paired_absolute_active_time_change_ms": 92.75,
+    "spectrum_js": {
+      "input_to_meta": 0.1645423044603958,
+      "output_to_meta": 0.5468108777138703
+    },
+    "centered_rms_medians": {
+      "utah": 1.090410828590393,
+      "adapted": 3.753875255584717,
+      "meta": 9.775659561157227
+    }
+  },
+  "Utah right / Meta out": {
+    "Native-scale RMS": {
+      "input_to_meta": 10.577168052395185,
+      "output_to_meta": 8.29175998767217,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Welch median frequency (Hz)": {
+      "input_to_meta": 21.158854166666668,
+      "output_to_meta": 201.49739583333331,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "AR cepstral coefficient 5": {
+      "input_to_meta": 0.01599306163067619,
+      "output_to_meta": 0.10748873953707516,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Burst active time (ms)": {
+      "input_to_meta": 33.25000000000001,
+      "output_to_meta": 59.70833333333333,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "paired_absolute_active_time_change_ms": 86.5,
+    "spectrum_js": {
+      "input_to_meta": 0.15604425304442762,
+      "output_to_meta": 0.5297924799067091
+    },
+    "centered_rms_medians": {
+      "utah": 1.344168782234192,
+      "adapted": 3.573596239089966,
+      "meta": 11.469083786010742
+    }
+  },
+  "Utah up / Meta up": {
+    "Native-scale RMS": {
+      "input_to_meta": 16.286478122075398,
+      "output_to_meta": 13.778952757517498,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Welch median frequency (Hz)": {
+      "input_to_meta": 3.580729166666667,
+      "output_to_meta": 204.4270833333333,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "AR cepstral coefficient 5": {
+      "input_to_meta": 0.05073369271121919,
+      "output_to_meta": 0.1479291780851781,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Burst active time (ms)": {
+      "input_to_meta": 55.04166666666666,
+      "output_to_meta": 79.29166666666669,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "paired_absolute_active_time_change_ms": 94.5,
+    "spectrum_js": {
+      "input_to_meta": 0.13163111678563866,
+      "output_to_meta": 0.5460524188230912
+    },
+    "centered_rms_medians": {
+      "utah": 1.2109845876693726,
+      "adapted": 3.6609654426574707,
+      "meta": 14.913686752319336
+    }
+  },
+  "Utah down / Meta down": {
+    "Native-scale RMS": {
+      "input_to_meta": 9.037244906028112,
+      "output_to_meta": 7.2254004677136745,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Welch median frequency (Hz)": {
+      "input_to_meta": 16.601562500000004,
+      "output_to_meta": 198.56770833333334,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "AR cepstral coefficient 5": {
+      "input_to_meta": 0.008842298450569313,
+      "output_to_meta": 0.08712748034546773,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Burst active time (ms)": {
+      "input_to_meta": 47.750000000000014,
+      "output_to_meta": 124.41666666666667,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "paired_absolute_active_time_change_ms": 68.75,
+    "spectrum_js": {
+      "input_to_meta": 0.18178577681823338,
+      "output_to_meta": 0.5287367695706975
+    },
+    "centered_rms_medians": {
+      "utah": 1.692674160003662,
+      "adapted": 3.680502414703369,
+      "meta": 7.033806800842285
+    }
+  },
+  "Utah press / Meta click": {
+    "Native-scale RMS": {
+      "input_to_meta": 8.905710811416307,
+      "output_to_meta": 6.075196027755739,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Welch median frequency (Hz)": {
+      "input_to_meta": 6.510416666666667,
+      "output_to_meta": 174.8046875,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "AR cepstral coefficient 5": {
+      "input_to_meta": 0.017507523453483973,
+      "output_to_meta": 0.10576042455310623,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "Burst active time (ms)": {
+      "input_to_meta": 71.33333333333333,
+      "output_to_meta": 148.83333333333334,
+      "valid_counts": [
+        12,
+        12,
+        12
+      ]
+    },
+    "paired_absolute_active_time_change_ms": 61.25,
+    "spectrum_js": {
+      "input_to_meta": 0.13186919886379847,
+      "output_to_meta": 0.4782208902324335
+    },
+    "centered_rms_medians": {
+      "utah": 0.8004686236381531,
+      "adapted": 3.745779514312744,
+      "meta": 10.124032974243164
+    }
+  }
+}
