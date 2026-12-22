@@ -91,10 +91,56 @@
     "signal_units": null,
     "preprocessing": null,
     "windowing": null,
-    "exclusions": null,
     "splits": null,
     "seed": null,
     "methods": null,
     "metrics": null
+  },
+  "legacy_goodchannels": {
+    "fs": 30000,
+    "num_classes": 5,
+    "label_extend_ms": 100,
+    "min_active_samples": 20,
+    "envelope_window_ms": 25,
+    "activity_mad_mult": 1.5,
+    "low_mad_mult": 0.75,
+    "min_burst_ms": 12,
+    "search_before_ms": 100,
+    "search_after_ms": 700,
+    "pre_pad_ms": 40,
+    "post_pad_ms": 100,
+    "retained_channels": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      13,
+      14,
+      15
+    ],
+    "input_channels": 32,
+    "label_columns": 9,
+    "filter_order": 4,
+    "notch_hz": [
+      59,
+      61
+    ],
+    "lowpass_hz": 1000,
+    "highpass_hz": 40,
+    "min_rest_samples": 3000,
+    "gesture_names": [
+      "thumb left",
+      "thumb right",
+      "thumb up",
+      "thumb down",
+      "thumb press"
+    ]
   }
 }
