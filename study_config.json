@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "study": "Utah to Meta EMG transfer",
+  "protocol": {
+    "hypothesis": null,
+    "data_version": null,
+    "recording_to_participant": null,
+    "gesture_mapping": null,
+    "channels": null,
+    "signal_units": null,
+    "preprocessing": null,
+    "windowing": null,
+    "exclusions": null,
+    "splits": null,
+    "seed": null,
+    "methods": null,
+    "metrics": null
+  }
+}

@@ -1,19 +1,19 @@
-# Notebook and Python runtime files
-.ipynb_checkpoints/
 __pycache__/
-*.py[cod]
-
-# Local EMG datasets and trained weights
+.ipynb_checkpoints/
+.venv/
+.env*
+data/
+outputs/
+checkpoints/
 *.pt
+*.pth
 *.ckpt
 *.h5
 *.hdf5
-*.ns2
 *.ns5
+*.nev
 *.kdf
-emg_data/
-emg_models/
-
-# Generated training state
-lightning_logs/
-logs/
+*.mat
+*.xlsx
+*.npy
+*.npz
