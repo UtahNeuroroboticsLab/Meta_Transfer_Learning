@@ -7,6 +7,19 @@ At the start of each task read ACTIVE_TASK.md and study_config.json. Check the c
 - Use the lab's Meta_Transfer_Learning repository. Commit reviewed changes on the working branch, not main. Never force-push. Record unresolved choices in ACTIVE_TASK.md. At handoff update scope, evidence and blockers; record completed decisions in Git history.
 - This repository is public. Keep source data read-only and outside Git. Do not publish personal identifiers, local paths, raw signals, trial-level records, credentials or weights. Review staged files before pushing.
 
+## Standard experiments
+Only these three designs are in scope unless Micah explicitly approves a change. This list does not authorize training. Do not add exploratory runs, ablations, sweeps or alternate pipelines by default.
+
+1. Unseen participant: train on all eligible data from every other participant. Test on all eligible data from the held-out participant. No target data in development.
+2. Partially seen participant: train on all other participants plus half of the target participant's eligible data. Test only on the remaining half. The training half is not a holdout; keep the test half untouched. Do not describe this as unseen-person performance.
+3. Within participant: use one person only. Train on all their other eligible sessions and test on one held-out session. Never pool other people into training.
+
+Use several predeclared folds for each design. Rotate held-out people in 1, target people or complementary halves in 2, and held-out sessions within a person in 3. Keep validation inside the training portion. Do not randomly partition overlapping windows. Read fold assignments, the half-split unit and odd-count rule from study_config.json once agreed; never guess them.
+
+For every fold, evaluate one neural approach and one non-neural baseline on exactly the same split and scored examples. Report two accuracies side by side per fold and two corresponding summaries per experiment, using the same agreed scoring unit and aggregation. Do not select the best fold.
+
+Use src/analysis/ as the single home for all three workflows and src/tools/ for shared logic. Work from the lab checkout, not dated Codex chat folders. Reuse one runner and one approved output root outside Git for generated artifacts. Do not create per-chat copies, new run directories or extra exports unless requested. Preserve prior work; do not silently overwrite results.
+
 ## Before training
 - Read settings via src/tools/study.py. No fallback values, copied constants or silent overrides. Notebooks call shared tools; they must not implement separate preprocessing or scoring.
 - Get agreement on the hypothesis, one intended change, comparison, split, metric and expected scientific checks before running. Do not infer participant identity from dates or assume gesture correspondence. Check labels, units, channel order and sampling rates.
