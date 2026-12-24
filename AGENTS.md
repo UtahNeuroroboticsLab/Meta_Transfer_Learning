@@ -5,7 +5,8 @@ At the start of each task read ACTIVE_TASK.md and study_config.json. Check the c
 ## Scope
 - The lab clone is the single home for project code (including parsing and labeling), notebooks, configuration, documentation and approved summaries. Other folders visible in VS Code are data or reference locations, not parallel development roots. Keep large data and generated artifacts outside the clone; reference them through local settings. The public-repository safeguards below apply regardless of file size.
 - Work only on the requested step. A research goal or proposed experiment is not permission to run it. Keep the smallest useful diff. Do not create parallel notebook versions, scratch experiment folders or unrequested sweeps.
-- Use the lab's Meta_Transfer_Learning repository. Commit reviewed changes on the working branch, not main. Never force-push. Record unresolved choices in ACTIVE_TASK.md. At handoff update scope, evidence and blockers; record completed decisions in Git history.
+- Use the lab's Meta_Transfer_Learning repository. After each completed, validated change, review the diff, commit the task's changes and automatically push the current working branch to GitHub. Never push to main or force-push. Verify that local HEAD matches the remote branch before reporting completion. If synchronization fails, preserve the local commits and report the blocker.
+- Record unresolved choices in ACTIVE_TASK.md. At handoff update scope, evidence and blockers; record completed decisions in Git history.
 - This repository is public. Keep source data read-only and outside Git. Do not publish personal identifiers, local paths, raw signals, trial-level records, credentials or weights. Review staged files before pushing.
 
 ## Standard experiments
