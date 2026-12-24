@@ -91,6 +91,7 @@
     "signal_units": null,
     "preprocessing": null,
     "windowing": null,
+    "exclusions": null,
     "splits": null,
     "seed": null,
     "methods": null,

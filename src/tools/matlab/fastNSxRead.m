@@ -30,12 +30,6 @@ parse(p,varargin{:});
 Range = p.Results.Range;
 FNameIn = char(p.Results.File);
 
-if regexpi(computer,'win')
-    SystemType = 'Windows';
-else
-    SystemType = 'Other';
-end
-
 assert(~isempty(FNameIn), 'File is required.');
 
 switch FNameIn(end-2:end)
@@ -54,6 +48,8 @@ end
 
 % Getting fileid
 FID = fopen(FNameIn, 'r', 'l');
+assert(FID >= 0, 'Cannot open NSx input.');
+cleanup = onCleanup(@() fclose(FID));
 Header.FileID = fread(FID, [1,8], 'uint8=>char');
 
 % Reading NSx file header
@@ -109,8 +105,7 @@ else
     while ftell(FID)~=EndOfFile
         DataHeader(k,1) = fread(FID, [1,1], '*uint8'); %This value should always be 1
         if DataHeader(k,1)~=1
-            disp('Error reading data headers!')
-            return
+            error('Invalid NSx data header.');
         end
         DataTimestamp(k,1) = fread(FID, [1,1], '*uint32');
         ChannelSamples(k,1) = fread(FID, [1,1], 'uint32=>double');
@@ -133,7 +128,6 @@ else
         k = k+1;
     end
 
-    % Writing data header for file out
 
     % Check if pauses exist in data
     if (length(DataHeader)==2 && ChannelSamples(1)~=1) || length(DataHeader)>2
@@ -147,9 +141,7 @@ else
 
     % Check if data length in header is equal to calculated data length
     if DataBytes(end)~=ChannelSamples(end)*Header.ChannelCount*2
-        disp('Header and calculated data lengths are different!')
-        fclose(FID);
-        return
+        error('Inconsistent NSx data length.');
     end
 
     % Move back to beginning of last data segment
@@ -162,24 +154,11 @@ else
 end
 
 if nargout>1
-    % Determining system memory to maximize data segments
-    switch SystemType
-        case 'Windows'
-            SystemMemory = regexp(evalc('feature memstats'),'\d*(?= MB)','match');
-            SystemMemory = str2double(SystemMemory{2})*1e6; % Units bytes
-        case 'Other'
-            [~,SystemMemory] = system('free -m');
-            SystemMemory = regexp(SystemMemory,'\d+','match');
-            SystemMemory = str2double(SystemMemory{3})*1e6;
-    end
-
     if isempty(Range)
-        MaxSamples = floor((0.75*SystemMemory)/Header.DataBytes*Header.ChannelSamples);
-        Range = double([1,min(MaxSamples,Header.ChannelSamples)]);
-        if MaxSamples<Header.ChannelSamples
-            fprintf('Warning!! Data is too large to load. Only the 1st %0.0f samples will be loaded.\n',MaxSamples)
-        end
+        Range = [1, Header.ChannelSamples];
     end
+    validateattributes(Range, {'numeric'}, {'finite','integer','positive','<=', Header.ChannelSamples});
+    assert(all(Range(:,1) <= Range(:,2)), 'Invalid sample range.');
 
     for k=1:size(Range,1) %If more than one range, send multiple data segments to an output cell
         % Seeking to beginning of data segment
@@ -198,6 +177,3 @@ if nargout>1
         end
     end
 end
-
-% Closing file
-fclose(FID);

@@ -17,3 +17,6 @@ checkpoints/
 *.xlsx
 *.npy
 *.npz
+*.ns2
+*.kef
+*.code-workspace
