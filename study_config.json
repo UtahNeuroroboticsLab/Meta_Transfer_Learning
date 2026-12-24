@@ -90,7 +90,15 @@
     "channels": null,
     "signal_units": null,
     "preprocessing": null,
-    "windowing": null,
+    "windowing": {
+      "sample_rate_hz": 2000,
+      "context_ms": 1000,
+      "stride_ms": 50,
+      "label_duration_ms": 250,
+      "grid_origin": "recording_start",
+      "padding": "left_zero_at_trial_start",
+      "label_source": null
+    },
     "exclusions": null,
     "splits": {
       "folds_per_experiment": 3,
@@ -111,7 +119,18 @@
         "penalty": "l2",
         "loss": "mean_squared_hinge",
         "regularize_intercept": false,
-        "features": null,
+        "features": {
+          "chunk_ms": 250,
+          "order": [
+            "mav",
+            "rms",
+            "mean_absolute_difference",
+            "zero_crossing_rate",
+            "slope_sign_change_rate"
+          ],
+          "standardization": "fit_partition_population_zscore",
+          "sd_floor": 1e-08
+        },
         "C": null
       },
       "neural": {

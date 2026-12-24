@@ -51,3 +51,19 @@ difference across the group's coordinates. Compute SD as the square root
 of sample variance plus epsilon. Average errors equally across gestures
 with enough observations; without any, use cross-entropy alone. No
 off-diagonal covariance penalty or test-participant calibration.
+
+## Matched inputs
+
+After splitting, provide each trial as samples by channels, its start on the
+resampled recording clock, and a boolean mask for the selected gesture.
+Use [trial_windows](../tools/windows.py) once for both models. Key each
+example by recording, source trial and exclusive endpoint. The entire
+trailing label interval must be active. Short history is left-padded, never
+borrowed from another trial. The label source is pending; do not substitute
+a detected burst for an original cue or vice versa.
+
+The adapter receives the shared context. The SVM takes nonoverlapping
+chunks in chronological order, then configured feature order, then channel.
+Crossings require strictly opposite signs; zeros do not count. Fit the
+feature scaler only on the fit rows and reuse it for validation and test.
+The SVM features are distinct from the neural alignment loss features.

@@ -25,6 +25,12 @@ def recording_registry():
     return _read_config()["protocol"]["recording_to_participant"]
 
 
+def window_settings():
+    """Allow synthetic checks while the full training protocol remains locked."""
+    protocol = _read_config()["protocol"]
+    return protocol["windowing"], protocol["methods"]["baseline"]["features"]
+
+
 def legacy_settings():
     return _read_config()["legacy_goodchannels"]
 

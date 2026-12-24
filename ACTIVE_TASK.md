@@ -9,9 +9,12 @@ eligible targets sampled once using a fixed seed. Compare the linear SVM
 with the mean + SD adapter and frozen Meta decoder. Report paired fold
 accuracies and their mean and sample SD. See study_config.json.
 
+Shared past-only windows and linear SVM feature extraction match the earlier
+comparison design. Synthetic SVM features matched exactly. Decide whether
+to label by original cue or detected burst; these are different estimands.
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm gesture mapping, signal processing,
-scoring unit, SVM features and C, adapter details, optimization, hypothesis,
+scoring unit, SVM C, adapter details, optimization, hypothesis,
 data version and output location before running.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
