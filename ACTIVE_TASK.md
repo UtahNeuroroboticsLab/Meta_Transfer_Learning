@@ -4,7 +4,15 @@ Priority: standardize the three-experiment pipeline. No training authorized. The
 
 Micah confirmed seven distinct participants across seven datasets (45 sessions). See study_config.json for IDs and AGENTS.md for the three standard comparisons. Do not infer identities for future datasets.
 
-Next: agree on the independent split unit for E02 and handling of odd counts. Before implementing a runner, settle eligibility, gestures, windowing, fold counts and assignments, the unit and odd-count rule for the half split, validation, neural method, non-neural baseline, accuracy unit, aggregation and output location. Keep numeric settings in study_config.json.
+Development plan: three folds per experiment, with the same three distinct
+eligible targets sampled once using a fixed seed. Compare the linear SVM
+with the mean + SD adapter and frozen Meta decoder. Report paired fold
+accuracies and their mean and sample SD. See study_config.json.
+
+Next: settle eligibility, E02 split unit and odd-count handling, seed,
+assignments and validation. Confirm gesture mapping, signal processing,
+scoring unit, SVM features and C, adapter details, optimization, hypothesis,
+data version and output location before running.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
 the clone. Synthetic alignment, Python input checks and notebook execution

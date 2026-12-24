@@ -92,10 +92,57 @@
     "preprocessing": null,
     "windowing": null,
     "exclusions": null,
-    "splits": null,
+    "splits": {
+      "folds_per_experiment": 3,
+      "target_selection": "seeded_without_replacement_shared_across_experiments",
+      "E01": "unseen_participant",
+      "E02": "half_target",
+      "E03": "within_participant_one_held_session",
+      "half_split_unit": null,
+      "odd_extra": null,
+      "validation": null,
+      "assignments": null
+    },
     "seed": null,
-    "methods": null,
-    "metrics": null
+    "methods": {
+      "baseline": {
+        "classifier": "linear_svm",
+        "multiclass": "one_vs_rest",
+        "penalty": "l2",
+        "loss": "mean_squared_hinge",
+        "regularize_intercept": false,
+        "features": null,
+        "C": null
+      },
+      "neural": {
+        "trainable": "adapter",
+        "decoder": "frozen_meta",
+        "loss": {
+          "task": "cross_entropy",
+          "alignment": "class_conditional_mean_and_sample_sd",
+          "reference": "pooled_meta_standardization_per_gesture_targets",
+          "groups": {
+            "MAV": 1,
+            "MFL": 1,
+            "AR4": 4,
+            "soft_histogram": 9
+          },
+          "weight_per_group": 0.1,
+          "sd_epsilon": 1e-08,
+          "reduction": "mean_squared_error_per_coordinate_then_mean_over_present_gestures_sum_over_groups",
+          "minimum_channel_windows_per_gesture": 2
+        },
+        "decoder_checkpoint": null,
+        "adapter_architecture": null,
+        "optimization": null
+      }
+    },
+    "metrics": {
+      "paired_accuracy": true,
+      "unit": null,
+      "report_each_fold": true,
+      "aggregation": "unweighted_fold_mean_and_sample_sd"
+    }
   },
   "legacy_goodchannels": {
     "fs": 30000,

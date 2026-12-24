@@ -29,9 +29,20 @@ def legacy_settings():
     return _read_config()["legacy_goodchannels"]
 
 
+def _pending(value, path):
+    if value is None or value == {} or value == []:
+        yield path
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _pending(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _pending(item, f"{path}[{index}]")
+
+
 def load_protocol():
     protocol = _read_config()["protocol"]
-    pending = [key for key in REQUIRED if protocol[key] is None]
+    pending = list(_pending(protocol, "protocol"))
     if pending:
         raise ValueError("Pending decisions: " + ", ".join(pending))
     return protocol

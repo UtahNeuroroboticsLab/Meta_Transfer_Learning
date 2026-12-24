@@ -29,3 +29,25 @@ Use one runner with shared [tools](../tools/), not three copies. For each fold, 
 These checks validate a supplied fold, not coverage across folds, the validity
 of the underlying recordings, or the scientific protocol. No defaults are
 selected for training. Run checks with python -m unittest discover -s tests.
+
+## Development comparison
+
+Use the same seeded selection of distinct eligible targets for all three
+designs, one target per fold. These are sampled holdouts, not exhaustive
+cross-validation. Freeze assignments before inspecting scores. Report each
+method's unweighted mean and sample SD across folds, not a pooled accuracy.
+
+The linear SVM minimizes half the squared weight norm plus C times mean
+squared hinge loss per one-vs-rest classifier. Do not regularize the intercept.
+The neural method updates only the adapter; Meta stays frozen. Its loss is:
+
+    cross_entropy + weight_per_group * sum_groups(mean_error + sd_error)
+
+Use the feature order and dimensions in the study settings. Standardize
+adapted and reference features with pooled Meta statistics. Within each
+gesture, flatten examples and channel-windows, then compare the adapted
+batch to that gesture's Meta reference. Each error is the mean squared
+difference across the group's coordinates. Compute SD as the square root
+of sample variance plus epsilon. Average errors equally across gestures
+with enough observations; without any, use cross-entropy alone. No
+off-diagonal covariance penalty or test-participant calibration.

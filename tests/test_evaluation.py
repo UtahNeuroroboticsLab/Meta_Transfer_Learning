@@ -50,3 +50,16 @@ class EvaluationTests(unittest.TestCase):
                          {"n": 2, "neural_accuracy": 1, "baseline_accuracy": .5})
         with self.assertRaises(ValueError):
             paired_accuracy(truth, truth, {"x": 0, "z": 1})
+
+class ProtocolTests(unittest.TestCase):
+    def test_nested_decisions_block_loading(self):
+        from unittest.mock import patch
+        from src.tools import study
+
+        protocol = dict.fromkeys(study.REQUIRED, True)
+        protocol["methods"] = {"baseline": {"C": None, "regularize_intercept": False}}
+        with patch.object(study, "_read_config", return_value={"protocol": protocol}):
+            with self.assertRaisesRegex(ValueError, r"methods\.baseline\.C$"):
+                study.load_protocol()
+            protocol["methods"]["baseline"]["C"] = 1
+            self.assertEqual(study.load_protocol(), protocol)
