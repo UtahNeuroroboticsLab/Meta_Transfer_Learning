@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from src.tools.study import window_settings
-from src.tools.windows import trial_windows, svm_features, fit_feature_scaler
+from src.tools.windows import labeled_windows, trial_mask, trial_windows, svm_features, fit_feature_scaler
 
 
 class WindowTests(unittest.TestCase):
@@ -35,3 +35,30 @@ class WindowTests(unittest.TestCase):
     def test_incomplete_mask_rejected(self):
         with self.assertRaises(ValueError):
             list(trial_windows(np.zeros((10, 2)), np.ones(9, bool), 0, self.window))
+
+    def test_burst_instead_of_cue(self):
+        cue = np.ones((15000, 1))
+        burst = np.zeros_like(cue)
+        trial = dict(start_idx=0, end_idx=len(cue), gesture=0,
+                     trainKin=burst, trainKin_original=cue)
+        signal = np.zeros((1000, 2))
+
+        def ends(settings):
+            return [e for e, _ in labeled_windows(signal, trial, 30000, settings)]
+
+        self.assertEqual(ends(self.window), [])
+        self.assertEqual(ends(dict(self.window, label_source="trainKin_original")),
+                         [500, 600, 700, 800, 900, 1000])
+        burst[7500:] = 1
+        self.assertEqual(ends(self.window), [1000])
+        burst[7501] = 0
+        self.assertEqual(ends(self.window), [])
+        del trial["trainKin"]
+        with self.assertRaises(KeyError):
+            ends(self.window)
+
+    def test_partial_native_bins(self):
+        trial = dict(start_idx=1, end_idx=47, gesture=1, trainKin=np.ones((46, 2)))
+        first, mask = trial_mask(trial, 30000, self.window)
+        self.assertEqual(first, 1)
+        np.testing.assert_array_equal(mask, [True, True])

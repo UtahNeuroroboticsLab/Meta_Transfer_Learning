@@ -1,6 +1,6 @@
 # Current task
 
-Priority: standardize the three-experiment pipeline. No training authorized. The earlier Nov 25 run remains paused.
+Experimental branch only: evaluate GoodChannels timing before any merge. No training authorized. The earlier Nov 25 run remains paused.
 
 Micah confirmed seven distinct participants across seven datasets (45 sessions). See study_config.json for IDs and AGENTS.md for the three standard comparisons. Do not infer identities for future datasets.
 
@@ -10,8 +10,11 @@ with the mean + SD adapter and frozen Meta decoder. Report paired fold
 accuracies and their mean and sample SD. See study_config.json.
 
 Shared past-only windows and linear SVM feature extraction match the earlier
-comparison design. Synthetic SVM features matched exactly. Decide whether
-to label by original cue or detected burst; these are different estimands.
+comparison design. Synthetic SVM features matched exactly. This branch selects
+trainKin timing, retaining the prompted gesture identity. A local read-only
+coverage check found a participant with no eligible windows under the current
+trailing interval. No fallback or exclusions. Review coverage before merging;
+classification accuracy has not been tested.
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm gesture mapping, signal processing,
 scoring unit, SVM C, adapter details, optimization, hypothesis,

@@ -9,6 +9,37 @@ def _samples(ms, hz):
     return int(count)
 
 
+def trial_mask(trial, source_hz, settings):
+    """Project native trial labels onto complete recording-aligned EMG bins."""
+    key = settings["label_source"]
+    if key not in ("trainKin", "trainKin_original"):
+        raise ValueError("Unknown label source")
+    step, remainder = divmod(source_hz, settings["sample_rate_hz"])
+    if remainder or step < 1:
+        raise ValueError("Expected an integer label-to-EMG clock ratio")
+    start, stop = trial["start_idx"], trial["end_idx"]
+    labels = np.asarray(trial[key])
+    gesture = trial["gesture"]
+    if (start < 0 or stop <= start or labels.ndim != 2 or
+            len(labels) != stop - start or not 0 <= gesture < labels.shape[1]):
+        raise ValueError("Invalid trial bounds or gesture column")
+    first = (start + step - 1) // step
+    bins = max(0, stop // step - first)
+    offset = first * step - start
+    active = labels[offset:offset + bins * step, gesture] > 0.5
+    return first, active.reshape(bins, step).all(axis=1)
+
+
+def labeled_windows(signal, trial, source_hz, settings):
+    """Use only the configured timing source; no cue fallback on missed bursts.
+
+    Supply independently preprocessed EMG covering the same complete bins as
+    trial_mask, not the whole-record-normalized GoodChannels detector inputs.
+    """
+    first, mask = trial_mask(trial, source_hz, settings)
+    yield from trial_windows(signal, mask, first, settings)
+
+
 def trial_windows(signal, mask, start, settings):
     """Yield (exclusive recording endpoint, channels x time) for one trial.
 

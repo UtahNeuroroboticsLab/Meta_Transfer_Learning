@@ -56,11 +56,21 @@ off-diagonal covariance penalty or test-participant calibration.
 
 After splitting, provide each trial as samples by channels, its start on the
 resampled recording clock, and a boolean mask for the selected gesture.
-Use [trial_windows](../tools/windows.py) once for both models. Key each
+Use [labeled_windows](../tools/windows.py) once for both models. Key each
 example by recording, source trial and exclusive endpoint. The entire
 trailing label interval must be active. Short history is left-padded, never
-borrowed from another trial. The label source is pending; do not substitute
-a detected burst for an original cue or vice versa.
+borrowed from another trial. This experimental branch selects the GoodChannels trainKin mask.
+The gesture class still comes from the prompt. Project native labels to
+complete recording-aligned bins, requiring every native sample to be active.
+Pass the actual label clock and the corresponding preprocessed trial samples.
+Never fall back to trainKin_original on missing or short bursts.
+
+For coverage QC, compare trainKin_original and trainKin on the same registered
+GoodChannels all_trials records, counting trials with at least one eligible
+endpoint and the intersection of endpoint IDs. Report missing inputs separately.
+A change in accuracy on different eligible sets is not a paired improvement.
+The offline detector uses whole-record statistics; do not reuse its normalized
+waveform as model input or claim online performance.
 
 The adapter receives the shared context. The SVM takes nonoverlapping
 chunks in chronological order, then configured feature order, then channel.
