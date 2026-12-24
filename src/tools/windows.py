@@ -11,7 +11,9 @@ def _samples(ms, hz):
 
 def trial_mask(trial, source_hz, settings):
     """Project native trial labels onto complete recording-aligned EMG bins."""
-    key = settings["label_source"]
+    if settings["class_source"] != "gesture":
+        raise ValueError("Expected the KDF prompt gesture as class target")
+    key = settings["timing_source"]
     if key not in ("trainKin", "trainKin_original"):
         raise ValueError("Unknown label source")
     step, remainder = divmod(source_hz, settings["sample_rate_hz"])
@@ -21,7 +23,8 @@ def trial_mask(trial, source_hz, settings):
     labels = np.asarray(trial[key])
     gesture = trial["gesture"]
     if (start < 0 or stop <= start or labels.ndim != 2 or
-            len(labels) != stop - start or not 0 <= gesture < labels.shape[1]):
+            len(labels) != stop - start or not isinstance(gesture, (int, np.integer)) or
+            not 0 <= gesture < labels.shape[1]):
         raise ValueError("Invalid trial bounds or gesture column")
     first = (start + step - 1) // step
     bins = max(0, stop // step - first)
@@ -37,7 +40,8 @@ def labeled_windows(signal, trial, source_hz, settings):
     trial_mask, not the whole-record-normalized GoodChannels detector inputs.
     """
     first, mask = trial_mask(trial, source_hz, settings)
-    yield from trial_windows(signal, mask, first, settings)
+    for end, context in trial_windows(signal, mask, first, settings):
+        yield end, context, int(trial["gesture"])
 
 
 def trial_windows(signal, mask, start, settings):

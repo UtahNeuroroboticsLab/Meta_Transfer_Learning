@@ -36,6 +36,8 @@ def legacy_settings():
 
 
 def _pending(value, path):
+    if path == "protocol.exclusions" and value == []:
+        return  # Explicitly reviewed: no exclusions. None still means pending.
     if value is None or value == {} or value == []:
         yield path
     elif isinstance(value, dict):

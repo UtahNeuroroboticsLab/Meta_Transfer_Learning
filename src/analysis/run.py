@@ -1,0 +1,100 @@
+"""One orchestration path for all three designs. No built-in training backend."""
+import argparse
+import hashlib
+import json
+import subprocess
+
+from src.tools.evaluation import paired_accuracy, validate_fold
+from src.tools.results import DESIGNS, plot_report, report_path, save_report, summarize
+from src.tools.study import CONFIG, load_protocol
+
+
+def checked_plan(protocol, units):
+    """Resolve opaque split IDs against the independently prepared eligible pool."""
+    splits = protocol["splits"]
+    count = splits["folds_per_experiment"]
+    assignments = splits["assignments"]
+    if set(assignments) != set(DESIGNS) or count < 2:
+        raise ValueError("Expected all three designs and multiple folds")
+    owners = {f"{dataset}_{session}": entry["participant_id"]
+              for dataset, entry in protocol["recording_to_participant"].items()
+              for session in entry["session_ids"]}
+    for u in units.values():
+        if owners.get(u.recording) != u.participant:
+            raise ValueError("Unknown recording or wrong owner")
+    if splits["half_split_unit"] not in ("session", "trial"):
+        raise ValueError("Unrecognized half-split unit")
+    if splits["half_split_unit"] == "session" and len({u.recording for u in units.values()}) != len(units):
+        raise ValueError("Expected one unit per session")
+    plan = []
+    targets = None
+    for design in DESIGNS:
+        folds = assignments[design]
+        current = [f["target"] for f in folds]
+        if len(current) != count or len(set(current)) != count or (
+                targets is not None and targets != current):
+            raise ValueError("Expected the same distinct targets in the same order")
+        targets = current
+        for number, fold in enumerate(folds, 1):
+            parts = {k: tuple(units[i] for i in fold[k]) for k in ("train", "validation", "test")}
+            validate_fold(design, fold["target"], units.values(), **parts,
+                          odd_extra=splits["odd_extra"])
+            plan.append((design, number, fold, parts))
+    return plan
+
+
+def run(name, units, prepare, neural, baseline):
+    """Prepare once per fold. Model callbacks receive no test truth."""
+    protocol = load_protocol()
+    if protocol["metrics"]["unit"] not in ("trial", "window"):
+        raise ValueError("Specify trial or window accuracy")
+    plan = checked_plan(protocol, units)
+    if report_path(name).exists():
+        raise FileExistsError(name)
+    if protocol["metrics"]["aggregation"] != "unweighted_fold_mean_and_sample_sd":
+        raise ValueError("Unsupported aggregation")
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=CONFIG.parent):
+        raise ValueError("Commit changes first for reproducible provenance")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"],
+                                       cwd=CONFIG.parent, text=True).strip()
+    digest = hashlib.sha256(CONFIG.read_bytes()).hexdigest()
+    rows = []
+    for design, number, fold, parts in plan:
+        fit, validation, examples, truth = prepare(parts, protocol)
+        if not truth or examples.keys() != truth.keys():
+            raise ValueError("Test input IDs differ from expected scores")
+        # Each callback fits on development data and returns a prediction function.
+        nn = neural(fit, validation, protocol)(examples)
+        svm = baseline(fit, validation, protocol)(examples)
+        scores = paired_accuracy(truth, nn, svm)
+        for metric in ("neural_accuracy", "baseline_accuracy"):
+            scores[metric] = float(scores[metric])
+        rows.append({"experiment": design, "fold": number, "target": fold["target"],
+                     "split_ids": {k: fold[k] for k in parts}, **scores})
+    count = protocol["splits"]["folds_per_experiment"]
+    return save_report(name, {
+        "schema_version": 1, "commit": revision, "config_sha256": digest,
+        "data_version": protocol["data_version"], "seed": protocol["seed"],
+        "exclusions": protocol["exclusions"], "unit": protocol["metrics"]["unit"],
+        "folds_per_experiment": count, "folds": rows, "summary": summarize(rows, count),
+    })
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plot", metavar="RUN_ID", help="View an existing local report")
+    args = parser.parse_args()
+    if args.plot:
+        import matplotlib.pyplot as plt
+        plot_report(json.loads(report_path(args.plot).read_text(encoding="utf-8")))
+        plt.show()
+    else:
+        try:
+            load_protocol()
+        except ValueError as error:
+            parser.error(str(error))
+        print("Protocol populated. No training started; scientific review still required.")
+
+
+if __name__ == "__main__":
+    main()

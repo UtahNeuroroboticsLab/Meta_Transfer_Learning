@@ -14,7 +14,9 @@ comparison design. Synthetic SVM features matched exactly. This branch selects
 trainKin timing, retaining the prompted gesture identity. A local read-only
 coverage check found a participant with no eligible windows under the current
 trailing interval. No fallback or exclusions. Review coverage before merging;
-classification accuracy has not been tested.
+synthetic checks cover paired window targets, not classification accuracy.
+Treat detected timing as offline eligibility, not a model input or online
+trigger. Review test-time availability before making deployment claims.
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm gesture mapping, signal processing,
 scoring unit, SVM C, adapter details, optimization, hypothesis,
@@ -27,4 +29,8 @@ validate real recordings. Resolve low Oct 24 detection coverage and missing
 aligned inputs before selecting eligible sessions. No exclusions approved.
 
 Shared fold and paired-score checks pass synthetic tests. They do not assign
-folds, decide eligibility, or approve model preprocessing. No runner yet.
+folds, decide eligibility, or approve model preprocessing. The shared runner, local JSON
+report and plot, and pinned Python environment are in place. A synthetic
+nine-fold test exercised paired scoring, report readback and plotting.
+No study data backend or model fitting is enabled. Approve one external
+results root before use. No real study scores were generated.

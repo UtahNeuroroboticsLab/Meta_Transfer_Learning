@@ -97,7 +97,8 @@
       "label_duration_ms": 250,
       "grid_origin": "recording_start",
       "padding": "left_zero_at_trial_start",
-      "label_source": "trainKin"
+      "class_source": "gesture",
+      "timing_source": "trainKin"
     },
     "exclusions": null,
     "splits": {

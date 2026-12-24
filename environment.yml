@@ -1,0 +1,15 @@
+name: meta-transfer-learning
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.7
+  - pip=25.0
+  - pip:
+      - numpy==1.26.4
+      - scipy==1.14.1
+      - h5py==3.12.1
+      - torch==2.4.1
+      - scikit-learn==1.5.2
+      - matplotlib==3.9.2
+      - ipykernel==7.2.0
+      - nbformat==5.10.4

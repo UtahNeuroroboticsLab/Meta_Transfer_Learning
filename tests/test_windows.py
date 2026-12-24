@@ -44,10 +44,10 @@ class WindowTests(unittest.TestCase):
         signal = np.zeros((1000, 2))
 
         def ends(settings):
-            return [e for e, _ in labeled_windows(signal, trial, 30000, settings)]
+            return [e for e, _, _ in labeled_windows(signal, trial, 30000, settings)]
 
         self.assertEqual(ends(self.window), [])
-        self.assertEqual(ends(dict(self.window, label_source="trainKin_original")),
+        self.assertEqual(ends(dict(self.window, timing_source="trainKin_original")),
                          [500, 600, 700, 800, 900, 1000])
         burst[7500:] = 1
         self.assertEqual(ends(self.window), [1000])
@@ -56,6 +56,17 @@ class WindowTests(unittest.TestCase):
         del trial["trainKin"]
         with self.assertRaises(KeyError):
             ends(self.window)
+
+    def test_prompt_class_and_detected_timing(self):
+        burst = np.zeros((15000, 2))
+        burst[:, 0] = 1  # Another column cannot override the prompt.
+        burst[7500:, 1] = 1
+        trial = dict(start_idx=0, end_idx=len(burst), gesture=1, trainKin=burst)
+        signal = np.zeros((1000, 2))
+        rows = labeled_windows(signal, trial, 30000, self.window)
+        self.assertEqual([(end, target) for end, _, target in rows], [(1000, 1)])
+        with self.assertRaises(ValueError):
+            trial_mask(trial, 30000, dict(self.window, class_source="trainKin"))
 
     def test_partial_native_bins(self):
         trial = dict(start_idx=1, end_idx=47, gesture=1, trainKin=np.ones((46, 2)))
