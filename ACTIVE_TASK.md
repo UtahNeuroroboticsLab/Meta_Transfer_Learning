@@ -28,4 +28,8 @@ validate real recordings. Resolve low Oct 24 detection coverage and missing
 aligned inputs before selecting eligible sessions. No exclusions approved.
 
 Shared fold and paired-score checks pass synthetic tests. They do not assign
-folds, decide eligibility, or approve model preprocessing. No runner yet.
+folds, decide eligibility, or approve model preprocessing. The shared runner, local JSON
+report and plot, and pinned Python environment are in place. A synthetic
+nine-fold test exercised paired scoring, report readback and plotting.
+No study data backend or model fitting is enabled. Approve one external
+results root before use. No real study scores were generated.

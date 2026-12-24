@@ -2,7 +2,7 @@
 
 This is the shared workflow directory for unseen-participant, half-target and within-person held-session evaluation. See [working rules](../../AGENTS.md#standard-experiments) for split definitions and [study settings](../../study_config.json) for approved parameters.
 
-Use one runner with shared [tools](../tools/), not three copies. For each fold, produce a paired result with the holdout key, scored example count, neural accuracy and non-neural baseline accuracy. Keep generated runs, weights and raw data out of this directory. No runner or training is enabled yet.
+Use one runner with shared [tools](../tools/), not three copies. For each fold, produce a paired result with the holdout key, scored example count, neural accuracy and non-neural baseline accuracy. Keep generated runs, weights and raw data out of this directory. The shared orchestration API is available; no training backend is enabled.
 
 ## Shared evaluation sequence
 
@@ -67,3 +67,30 @@ chunks in chronological order, then configured feature order, then channel.
 Crossings require strictly opposite signs; zeros do not count. Fit the
 feature scaler only on the fit rows and reuse it for validation and test.
 The SVM features are distinct from the neural alignment loss features.
+
+## Runner and reports
+
+- From the checkout root, `python -m src.analysis.run` checks protocol completeness.
+  Pending choices return a nonzero exit status. This command never trains.
+- The [runner](run.py) accepts an independently verified mapping of opaque
+  split IDs to Unit objects and three callbacks. Supply the complete eligible
+  pool; IDs must not encode raw trial records. The protocol's splits.assignments
+  maps each design to an ordered list of objects with target (participant ID)
+  and train, validation, test (lists of IDs). List position defines fold number.
+  Use the same granularity throughout. The runner checks every fold before
+  calling any model. It does not choose targets, invent splits or generate data.
+- prepare(parts, protocol) returns fit data, validation data, test inputs and
+  separate truth. Test inputs and truth are mappings keyed by the same unique
+  score IDs. Each model callback (fit, validation, protocol) returns a predictor
+  taking test inputs and returning a prediction mapping. Supply fresh models
+  each fold. No checkpoint or training implementation is selected here.
+- Set UTAH_RESULTS_ROOT locally to one existing absolute directory outside
+  the checkout once approved. run(name, units, prepare, neural, baseline)
+  requires a clean Git revision and writes one exclusive-create JSON report
+  per run ID, never a new experiment directory. Do not commit local reports.
+  The report includes code/config provenance, data version, seed, exclusions,
+  split IDs, denominators, paired fractions and experiment means/sample SDs.
+  It does not store individual predictions or signals.
+- `python -m src.analysis.run --plot RUN_ID` reads that report, checks the
+  summary and displays three paired fold plots without re-running models or
+  exporting images. Use the ID without the .json suffix.

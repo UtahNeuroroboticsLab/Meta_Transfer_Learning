@@ -10,9 +10,22 @@ This branch contains the study protocol and reusable data-preparation tools. No 
 
 Keep shared functions in src/tools and add workflows in src/analysis only when needed. Keep raw data and weights outside Git. Track code, protocols and approved de-identified summaries on GitHub. Use commit history for earlier versions.
 
+## Environment and experiment workflow
+
+From the checkout root, create a separate environment with
+`conda env create -f environment.yml`, then `conda activate meta-transfer-learning`.
+Use that interpreter for VS Code and its Python notebook kernel. Check dependencies
+with `python -m pip check`. The [environment](environment.yml) pins the Python
+runtime and direct packages for preparation, synthetic tests and reporting.
+It does not install MATLAB, GPU drivers, Meta checkpoints or a training backend.
+
+Run `python -m src.analysis.run` to check pending decisions without loading
+recordings. See [runner and report usage](src/analysis/README.md#runner-and-reports).
+No training command is enabled.
+
 ## Prepare and inspect one recording
 
-Use the neuromotor Python environment (NumPy, SciPy, h5py, PyTorch, Matplotlib
+Use the project environment or the existing neuromotor environment (NumPy, SciPy, h5py, PyTorch, Matplotlib
 and Jupyter). Set UTAH_DATA_ROOT outside Git to the directory containing
 session_YYYYMMDD_HHMMSS folders. A dataset ID is YYYYMMDD-HHMMSS; a session
 ID is the six-digit suffix, not the dataset start time.
