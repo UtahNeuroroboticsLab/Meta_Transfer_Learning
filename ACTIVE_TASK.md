@@ -1,6 +1,6 @@
 # Current task
 
-Priority: standardize the three-experiment pipeline. No training authorized. The earlier Nov 25 run remains paused.
+Priority: shared pipeline structure only. No training authorized. The earlier Nov 25 run remains paused.
 
 Micah confirmed seven distinct participants across seven datasets (45 sessions). See study_config.json for IDs and AGENTS.md for the three standard comparisons. Do not infer identities for future datasets.
 
@@ -10,9 +10,13 @@ with the mean + SD adapter and frozen Meta decoder. Report paired fold
 accuracies and their mean and sample SD. See study_config.json.
 
 Shared past-only windows and linear SVM feature extraction match the earlier
-comparison design. Synthetic SVM features matched exactly. Decide whether
-to label by original cue or detected burst; these are different estimands.
-Next: settle eligibility, E02 split unit and odd-count handling, seed,
+comparison design. Synthetic SVM features matched exactly. Keep label selection undecided.
+
+Deferred: GoodChannels timing and window eligibility remain on the unmerged
+codex/goodchannels-labels branch. Coverage was incomplete under the current
+rule. Do not change durations, exclude sessions or merge as part of setup.
+
+Before training, settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm gesture mapping, signal processing,
 scoring unit, SVM C, adapter details, optimization, hypothesis,
 data version and output location before running.
