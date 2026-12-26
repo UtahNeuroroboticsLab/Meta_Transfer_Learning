@@ -47,7 +47,7 @@ class WindowTests(unittest.TestCase):
             labels[:, 1] = 0
             if start is not None:
                 labels[start:, 1] = 1
-            rows = labeled_windows(np.zeros((1000, 2)), trial, 30000, self.window)
+            rows = labeled_windows(np.zeros((1000, 2)), trial, 30000, self.window, partition_start=0)
             return [(end, target) for end, _, target in rows]
 
         self.assertEqual(targets(None), [])
@@ -61,6 +61,29 @@ class WindowTests(unittest.TestCase):
             trial_mask(trial, 30000, dict(self.window, timing_source="trainKin_original"))
         with self.assertRaises(ValueError):
             trial_mask(trial, 30000, dict(self.window, class_source="trainKin"))
+
+    def test_continuous_past_and_partition_boundary(self):
+        signal = np.arange(1, 4001)[:, None]
+        labels = np.zeros((15000, 1))
+        labels[1800:] = 1
+        trial = dict(start_idx=45000, end_idx=60000, gesture=0, trainKin=labels,
+                     auto_label_metadata={"pre_pad_ms": 40})
+
+        def windows(start, stop=4000):
+            return list(labeled_windows(signal[start:stop], trial, 30000,
+                                        self.window, partition_start=start))
+
+        (end, full, _), = windows(0)
+        self.assertEqual(end, 3400)
+        np.testing.assert_array_equal(full[0], signal[1400:3400, 0])
+        (same, partial, _), = windows(2800)
+        self.assertEqual(same, end)
+        self.assertFalse(partial[0, :1400].any())
+        np.testing.assert_array_equal(partial[0, 1400:], signal[2800:3400, 0])
+        with self.assertRaises(ValueError):
+            windows(3001)
+        with self.assertRaises(ValueError):
+            windows(0, 3999)
 
     def test_partial_native_bins(self):
         trial = dict(start_idx=1, end_idx=47, gesture=1, trainKin=np.ones((46, 2)))

@@ -85,7 +85,7 @@
       "stride_ms": 50,
       "pulse_window_ms": [80, 120],
       "grid_origin": "recording_start",
-      "padding": "left_zero_at_trial_start",
+      "padding": "left_zero_at_partition_start",
       "class_source": "gesture",
       "timing_source": "trainKin"
     },

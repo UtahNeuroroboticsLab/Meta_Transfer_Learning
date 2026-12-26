@@ -11,8 +11,9 @@ accuracies and their mean and sample SD. See study_config.json.
 
 Use KDF gesture identity and the GoodChannels onset-relative [80, 120) ms
 pulse on the existing recording grid. Synthetic tests check boundaries,
-missed bursts and ambiguous starts. No nearest-endpoint fallback. Keep
-trial-bounded padding; continuous history remains a separate proposal.
+missed bursts and ambiguous starts. No nearest-endpoint fallback. Use past-only history across trial
+starts within a contiguous recording partition. Pad only at its start;
+require split boundaries before preprocessing and never join gaps.
 Timing is offline eligibility, not an online trigger. Accuracy is untested.
 
 Next: settle eligibility, E02 split unit and odd-count handling, seed,

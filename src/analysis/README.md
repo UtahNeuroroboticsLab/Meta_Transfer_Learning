@@ -55,10 +55,14 @@ off-diagonal covariance penalty or test-participant calibration.
 ## Matched inputs
 
 After splitting, pass independently preprocessed EMG (complete recording-aligned
-bins within the trial), the trial and native label rate to
+bins in a single contiguous recording partition), its absolute resampled
+start index (partition_start), the trial and native label rate to
 [labeled_windows](../tools/windows.py) once for both models. It yields
 (exclusive recording endpoint, past-only context, KDF gesture class).
-Only the context is model input. Left-pad short history with zeros.
+Only the context is model input. Use recorded history across trial starts.
+Zero-pad only where history runs out at a recording, gap or split boundary.
+Never concatenate separate intervals. Split before filtering and windowing;
+overlapping contexts must stay in the same partition.
 
 Use the first active trainKin sample in the prompted column plus the saved
 pre-padding to estimate onset. Skip missed bursts and starts at sample zero

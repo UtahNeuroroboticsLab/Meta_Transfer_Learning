@@ -43,19 +43,30 @@ def trial_mask(trial, source_hz, settings):
     return first, (endpoints >= onset + lo) & (endpoints < onset + hi)
 
 
-def labeled_windows(signal, trial, source_hz, settings):
-    """Use only the configured timing source; no cue fallback on missed bursts.
+def labeled_windows(signal, trial, source_hz, settings, *, partition_start):
+    """Use a contiguous, independently preprocessed portion of ONE recording.
 
-    Supply independently preprocessed EMG covering the same complete bins as
-    trial_mask, not the whole-record-normalized GoodChannels detector inputs.
+    The caller splits before preprocessing. Supply the entire uninterrupted
+    partition containing this trial; partition_start is its absolute origin
+    on the resampled clock. Never stitch recordings, gaps or partitions.
     """
     first, mask = trial_mask(trial, source_hz, settings)
-    for end, context in trial_windows(signal, mask, first, settings):
+    if not isinstance(partition_start, (int, np.integer)) or partition_start < 0:
+        raise ValueError("Invalid partition origin")
+    offset = first - int(partition_start)
+    if offset < 0 or offset + len(mask) > len(signal):
+        raise ValueError("Trial crosses partition boundary")
+    # Include only useful history. Prefix samples supply context, not targets.
+    width = _samples(settings["context_ms"], settings["sample_rate_hz"])
+    left = max(0, offset - width)
+    segment = signal[left:offset + len(mask)]
+    eligible = np.pad(mask, (offset - left, 0))
+    for end, context in trial_windows(segment, eligible, partition_start + left, settings):
         yield end, context, int(trial["gesture"])
 
 
 def trial_windows(signal, mask, start, settings):
-    """Yield (exclusive recording endpoint, channels x time) for one trial.
+    """Yield (exclusive recording endpoint, channels x time) for one contiguous segment.
 
     Signal and the boolean mask for one gesture must share the configured
     sample clock. The caller supplies the selected label source, not peaks.
@@ -66,7 +77,7 @@ def trial_windows(signal, mask, start, settings):
     if not isinstance(start, (int, np.integer)) or start < 0 or not np.isfinite(signal).all():
         raise ValueError("Invalid trial origin or nonfinite signal")
     if (settings["grid_origin"] != "recording_start" or
-            settings["padding"] != "left_zero_at_trial_start"):
+            settings["padding"] != "left_zero_at_partition_start"):
         raise ValueError("Unsupported grid or padding")
     hz = settings["sample_rate_hz"]
     width = _samples(settings["context_ms"], hz)
