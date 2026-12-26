@@ -4,7 +4,7 @@ import hashlib
 import json
 import subprocess
 
-from src.tools.evaluation import paired_accuracy, validate_fold
+from src.tools.evaluation import paired_accuracy, peak_predictions, validate_fold
 from src.tools.results import DESIGNS, plot_report, report_path, save_report, summarize
 from src.tools.study import CONFIG, load_protocol
 
@@ -46,8 +46,9 @@ def checked_plan(protocol, units):
 def run(name, units, prepare, neural, baseline):
     """Prepare once per fold. Model callbacks receive no test truth."""
     protocol = load_protocol()
-    if protocol["metrics"]["unit"] not in ("trial", "window"):
-        raise ValueError("Specify trial or window accuracy")
+    if (protocol["metrics"]["unit"] != "trial" or
+            protocol["metrics"]["within_trial"] != "peak_score"):
+        raise ValueError("Expected trial accuracy with peak scoring")
     plan = checked_plan(protocol, units)
     if report_path(name).exists():
         raise FileExistsError(name)
@@ -64,8 +65,9 @@ def run(name, units, prepare, neural, baseline):
         if not truth or examples.keys() != truth.keys():
             raise ValueError("Test input IDs differ from expected scores")
         # Each callback fits on development data and returns a prediction function.
-        nn = neural(fit, validation, protocol)(examples)
-        svm = baseline(fit, validation, protocol)(examples)
+        classes = len(protocol["gesture_mapping"])
+        nn = peak_predictions(examples, neural(fit, validation, protocol)(examples), classes)
+        svm = peak_predictions(examples, baseline(fit, validation, protocol)(examples), classes)
         scores = paired_accuracy(truth, nn, svm)
         for metric in ("neural_accuracy", "baseline_accuracy"):
             scores[metric] = float(scores[metric])

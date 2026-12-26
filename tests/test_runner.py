@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 
 from src.analysis import run
-from src.tools.evaluation import Unit
+from src.tools.evaluation import Unit, peak_predictions
 from src.tools.results import plot_report, report_path, save_report
 from src.tools.study import CONFIG
 
@@ -31,19 +31,29 @@ class RunnerTests(unittest.TestCase):
                                    ("E03", own[:-1], own[-1:])):
                 assignments[key].append(dict(target=p, train=dev[1:], validation=dev[:1], test=test))
         self.protocol = dict(recording_to_participant=registry, seed=7, data_version="synthetic",
-                             exclusions=[], metrics=dict(unit="trial", aggregation="unweighted_fold_mean_and_sample_sd"),
+                             gesture_mapping=["a", "b"], exclusions=[],
+                             metrics=dict(unit="trial", within_trial="peak_score", aggregation="unweighted_fold_mean_and_sample_sd"),
                              splits=dict(folds_per_experiment=3, half_split_unit="session",
                                          assignments=assignments, odd_extra="test"))
         self.enterContext(patch.object(run, "load_protocol", return_value=self.protocol))
         self.enterContext(patch.object(run.subprocess, "check_output", side_effect=[b"", "synthetic"]))
 
+    def test_peak_checks(self):
+        examples = {"trial": {20: None, 10: None}}
+        tied = {20: [2, -1], 10: [-1, 2]}
+        self.assertEqual(peak_predictions(examples, {"trial": tied}, 2), {"trial": 1})
+        for bad in ({10: [0, 1]}, {**tied, 10: [0, float("nan")]}, {**tied, 10: [1]}):
+            with self.assertRaises(ValueError):
+                peak_predictions(examples, {"trial": bad}, 2)
+
     def test_end_to_end(self):
         def prepare(parts, protocol):
-            inputs = {u.recording: 1 for u in parts["test"]}
-            return parts["train"], parts["validation"], inputs, inputs.copy()
+            inputs = {u.recording: {10: 1, 20: 2, 30: 3} for u in parts["test"]}
+            return parts["train"], parts["validation"], inputs, dict.fromkeys(inputs, 1)
 
         def fake_model(value):
-            return lambda fit, val, protocol: lambda inputs: dict.fromkeys(inputs, value)
+            return lambda fit, val, protocol: lambda inputs: {
+                k: {10: [.6, .1], 20: [.2, value], 30: [.7, .1]} for k in inputs}
 
         path = run.run("fixture", self.units, prepare, fake_model(1), fake_model(0))
         report = json.loads(path.read_text())

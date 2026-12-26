@@ -10,7 +10,10 @@ with the mean + SD adapter and frozen Meta decoder. Report paired fold
 accuracies and their mean and sample SD. See study_config.json.
 
 Use KDF gesture identity and the GoodChannels onset-relative [80, 120) ms
-pulse on a 5 ms recording grid. Within-gesture aggregation remains open.
+pulse on a 5 ms recording grid. Score each trial once using each model's
+peak class score in [-50, 150) ms relative to the grid step immediately
+before pulse onset, clipped to trial bounds. Synthetic runner tests cover
+paired aggregation; no real predictions have been evaluated.
 Synthetic tests check boundaries,
 missed bursts and ambiguous starts. No nearest-endpoint fallback. Use past-only history across trial
 starts within a contiguous recording partition. Pad only at its start;
@@ -19,7 +22,7 @@ Timing is offline eligibility, not an online trigger. Accuracy is untested.
 
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm gesture mapping, signal processing,
-scoring unit, SVM C, adapter details, optimization, hypothesis,
+SVM C, adapter details, optimization, hypothesis,
 data version and output location before running.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in

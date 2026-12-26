@@ -66,12 +66,16 @@ overlapping contexts must stay in the same partition.
 
 Use the first active trainKin sample in the prompted column plus the saved
 pre-padding to estimate onset. Skip missed bursts and starts at sample zero
-where padding may be clipped. Keep only recording-grid endpoints in
+where padding may be clipped. For training positives keep only recording-grid endpoints in
 [80, 120) ms after onset; do not snap to a nearby endpoint or use cue fallback.
 A complete pulse contains eight endpoints on the 5 ms grid. These are
 correlated windows, not independent gestures. This adapts Meta's prompt-relative pulse
 to offline GoodChannels timing; it does not require sustained activation.
-Key each example by recording, source trial and endpoint.
+For validation and testing use scoring_windows once for both models.
+Like Meta validation, anchor at the difference index (one grid step before
+the first positive) and score [-50, 150) ms, clipped to the trial. This is
+offline classification, not continuous event detection. A full interval
+has 40 endpoints; each trial contributes exactly one vote per model.
 The offline detector uses whole-record statistics; do not reuse its normalized
 waveform as model input or claim online performance.
 
@@ -94,8 +98,12 @@ The SVM features are distinct from the neural alignment loss features.
   calling any model. It does not choose targets, invent splits or generate data.
 - prepare(parts, protocol) returns fit data, validation data, test inputs and
   separate truth. Test inputs and truth are mappings keyed by the same unique
-  score IDs. Each model callback (fit, validation, protocol) returns a predictor
-  taking test inputs and returning a prediction mapping. Supply fresh models
+  trial IDs (recording plus source trial). Each input maps endpoint to context.
+  Each model callback (fit, validation, protocol) returns a predictor mapping
+  the same trial and endpoint keys to class vectors in mapped gesture order
+  (zero-based targets). Use sigmoid outputs for the NN and one-vs-rest
+  decision scores for the SVM. Maximize separately across time and classes;
+  ties favor earliest time then lowest class index. Supply fresh models
   each fold. No checkpoint or training implementation is selected here.
 - Set UTAH_RESULTS_ROOT locally to one existing absolute directory outside
   the checkout once approved. run(name, units, prepare, neural, baseline)

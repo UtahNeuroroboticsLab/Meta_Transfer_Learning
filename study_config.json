@@ -84,6 +84,7 @@
       "context_ms": 1000,
       "stride_ms": 5,
       "pulse_window_ms": [80, 120],
+      "score_from_transition_ms": [-50, 150],
       "grid_origin": "recording_start",
       "padding": "left_zero_at_partition_start",
       "class_source": "gesture",
@@ -148,7 +149,8 @@
     },
     "metrics": {
       "paired_accuracy": true,
-      "unit": null,
+      "unit": "trial",
+      "within_trial": "peak_score",
       "report_each_fold": true,
       "aggregation": "unweighted_fold_mean_and_sample_sd"
     }

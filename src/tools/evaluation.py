@@ -1,6 +1,8 @@
 """Pre-window split checks and paired scoring. No fold generation or training."""
 from dataclasses import dataclass
 
+import numpy as np
+
 
 @dataclass(frozen=True)
 class Unit:
@@ -56,6 +58,22 @@ def validate_fold(experiment, target, eligible, train, validation, test, *,
             raise ValueError("Hold out exactly one complete session")
     else:
         raise ValueError("Unknown experiment")
+
+
+def peak_predictions(examples, scores, class_count):
+    """One class per trial. Break ties by earliest endpoint, then class index."""
+    if examples.keys() != scores.keys():
+        raise ValueError("Trial IDs differ from prepared examples")
+    predictions = {}
+    for trial, contexts in examples.items():
+        rows = scores[trial]
+        if not contexts or contexts.keys() != rows.keys():
+            raise ValueError("Missing or mismatched scoring endpoints")
+        values = np.asarray([rows[end] for end in sorted(contexts)], dtype=float)
+        if values.shape != (len(contexts), class_count) or not np.isfinite(values).all():
+            raise ValueError("Expected finite scores for every mapped gesture")
+        predictions[trial] = int(values.argmax() % class_count)
+    return predictions
 
 
 def paired_accuracy(truth, neural, baseline):

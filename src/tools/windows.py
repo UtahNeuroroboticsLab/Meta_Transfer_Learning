@@ -43,6 +43,24 @@ def trial_mask(trial, source_hz, settings):
     return first, (endpoints >= onset + lo) & (endpoints < onset + hi)
 
 
+def scoring_windows(signal, trial, source_hz, settings, *, partition_start):
+    """Score a wider interval around the rising edge, not just training positives."""
+    first, pulse = trial_mask(trial, source_hz, settings)
+    hz = settings["sample_rate_hz"]
+    stride = _samples(settings["stride_ms"], hz)
+    endpoints = first + np.arange(1, len(pulse) + 1)
+    hits = endpoints[pulse & (endpoints % stride == 0)]
+    if not len(hits):
+        return
+    # Meta indexes diff(target) at the step BEFORE the first positive.
+    transition = hits[0] - stride
+    lo, hi = settings["score_from_transition_ms"]
+    begin = transition - _samples(-lo, hz)
+    stop = transition + _samples(hi, hz)
+    mask = (endpoints >= begin) & (endpoints < stop)
+    yield from _contexts(signal, first, mask, settings, partition_start)
+
+
 def labeled_windows(signal, trial, source_hz, settings, *, partition_start):
     """Use a contiguous, independently preprocessed portion of ONE recording.
 
@@ -51,6 +69,11 @@ def labeled_windows(signal, trial, source_hz, settings, *, partition_start):
     on the resampled clock. Never stitch recordings, gaps or partitions.
     """
     first, mask = trial_mask(trial, source_hz, settings)
+    for end, context in _contexts(signal, first, mask, settings, partition_start):
+        yield end, context, int(trial["gesture"])
+
+
+def _contexts(signal, first, mask, settings, partition_start):
     if not isinstance(partition_start, (int, np.integer)) or partition_start < 0:
         raise ValueError("Invalid partition origin")
     offset = first - int(partition_start)
@@ -61,8 +84,7 @@ def labeled_windows(signal, trial, source_hz, settings, *, partition_start):
     left = max(0, offset - width)
     segment = signal[left:offset + len(mask)]
     eligible = np.pad(mask, (offset - left, 0))
-    for end, context in trial_windows(segment, eligible, partition_start + left, settings):
-        yield end, context, int(trial["gesture"])
+    yield from trial_windows(segment, eligible, partition_start + left, settings)
 
 
 def trial_windows(signal, mask, start, settings):

@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from src.tools.study import window_settings
-from src.tools.windows import labeled_windows, trial_mask, trial_windows, svm_features, fit_feature_scaler
+from src.tools.windows import scoring_windows, labeled_windows, trial_mask, trial_windows, svm_features, fit_feature_scaler
 
 
 class WindowTests(unittest.TestCase):
@@ -78,6 +78,9 @@ class WindowTests(unittest.TestCase):
         end, full, _ = windows(0)[4]
         self.assertEqual(end, 3400)
         np.testing.assert_array_equal(full[0], signal[1400:3400, 0])
+        scoring = scoring_windows(signal, trial, 30000, self.window, partition_start=0)
+        self.assertEqual([e for e, _ in scoring], list(range(3250, 3650, 10)))
+        self.assertEqual(len(windows(0)), 8)
         same, partial, _ = windows(2800)[4]
         self.assertEqual(same, end)
         self.assertFalse(partial[0, :1400].any())
