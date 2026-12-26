@@ -10,7 +10,8 @@ with the mean + SD adapter and frozen Meta decoder. Report paired fold
 accuracies and their mean and sample SD. See study_config.json.
 
 Use KDF gesture identity and the GoodChannels onset-relative [80, 120) ms
-pulse on the existing recording grid. Synthetic tests check boundaries,
+pulse on a 5 ms recording grid. Within-gesture aggregation remains open.
+Synthetic tests check boundaries,
 missed bursts and ambiguous starts. No nearest-endpoint fallback. Use past-only history across trial
 starts within a contiguous recording partition. Pad only at its start;
 require split boundaries before preprocessing and never join gaps.

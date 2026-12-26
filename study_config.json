@@ -82,7 +82,7 @@
     "windowing": {
       "sample_rate_hz": 2000,
       "context_ms": 1000,
-      "stride_ms": 50,
+      "stride_ms": 5,
       "pulse_window_ms": [80, 120],
       "grid_origin": "recording_start",
       "padding": "left_zero_at_partition_start",

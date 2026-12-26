@@ -68,7 +68,8 @@ Use the first active trainKin sample in the prompted column plus the saved
 pre-padding to estimate onset. Skip missed bursts and starts at sample zero
 where padding may be clipped. Keep only recording-grid endpoints in
 [80, 120) ms after onset; do not snap to a nearby endpoint or use cue fallback.
-A pulse may miss the 50 ms grid. This adapts Meta's prompt-relative pulse
+A complete pulse contains eight endpoints on the 5 ms grid. These are
+correlated windows, not independent gestures. This adapts Meta's prompt-relative pulse
 to offline GoodChannels timing; it does not require sustained activation.
 Key each example by recording, source trial and endpoint.
 The offline detector uses whole-record statistics; do not reuse its normalized

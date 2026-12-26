@@ -53,10 +53,12 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(targets(None), [])
         self.assertEqual(targets(0), [])  # Clipped padding.
         # Endpoint at 200 ms: padded start + 40 ms + [80, 120) ms.
-        self.assertEqual(targets(2400), [(400, 1)])
-        self.assertEqual(targets(2401), [])
-        self.assertEqual(targets(1200), [])
-        self.assertEqual(targets(1201), [(400, 1)])
+        self.assertEqual(targets(2400), [(e, 1) for e in range(400, 480, 10)])
+        self.assertEqual(targets(2401), [(e, 1) for e in range(410, 490, 10)])
+        self.assertNotIn((400, 1), targets(1200))
+        self.assertIn((400, 1), targets(1201))
+        # Clip at trial end rather than inventing an eighth endpoint.
+        self.assertEqual(targets(10400), [(e, 1) for e in range(940, 1010, 10)])
         with self.assertRaises(ValueError):
             trial_mask(trial, 30000, dict(self.window, timing_source="trainKin_original"))
         with self.assertRaises(ValueError):
@@ -73,10 +75,10 @@ class WindowTests(unittest.TestCase):
             return list(labeled_windows(signal[start:stop], trial, 30000,
                                         self.window, partition_start=start))
 
-        (end, full, _), = windows(0)
+        end, full, _ = windows(0)[4]
         self.assertEqual(end, 3400)
         np.testing.assert_array_equal(full[0], signal[1400:3400, 0])
-        (same, partial, _), = windows(2800)
+        same, partial, _ = windows(2800)[4]
         self.assertEqual(same, end)
         self.assertFalse(partial[0, :1400].any())
         np.testing.assert_array_equal(partial[0, 1400:], signal[2800:3400, 0])
