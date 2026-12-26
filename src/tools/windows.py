@@ -10,11 +10,11 @@ def _samples(ms, hz):
 
 
 def trial_mask(trial, source_hz, settings):
-    """Project native trial labels onto complete recording-aligned EMG bins."""
+    """Mask each complete EMG bin by its exclusive endpoint on the native clock."""
     if settings["class_source"] != "gesture":
         raise ValueError("Expected the KDF prompt gesture as class target")
     key = settings["timing_source"]
-    if key not in ("trainKin", "trainKin_original"):
+    if key != "trainKin":
         raise ValueError("Unknown label source")
     step, remainder = divmod(source_hz, settings["sample_rate_hz"])
     if remainder or step < 1:
@@ -28,9 +28,19 @@ def trial_mask(trial, source_hz, settings):
         raise ValueError("Invalid trial bounds or gesture column")
     first = (start + step - 1) // step
     bins = max(0, stop // step - first)
-    offset = first * step - start
-    active = labels[offset:offset + bins * step, gesture] > 0.5
-    return first, active.reshape(bins, step).all(axis=1)
+    active = np.flatnonzero(labels[:, gesture] > 0.5)
+    if not active.size or active[0] == 0:
+        # Missing burst or potentially clipped pre-padding: onset is unknown.
+        return first, np.zeros(bins, dtype=bool)
+    if active[-1] - active[0] + 1 != active.size:
+        raise ValueError("Expected a single GoodChannels burst")
+    pad = _samples(trial["auto_label_metadata"]["pre_pad_ms"], source_hz)
+    onset = start + active[0] + pad
+    lo, hi = (_samples(ms, source_hz) for ms in settings["pulse_window_ms"])
+    if hi <= lo:
+        raise ValueError("Invalid pulse interval")
+    endpoints = (first + np.arange(1, bins + 1)) * step
+    return first, (endpoints >= onset + lo) & (endpoints < onset + hi)
 
 
 def labeled_windows(signal, trial, source_hz, settings):
@@ -61,12 +71,9 @@ def trial_windows(signal, mask, start, settings):
     hz = settings["sample_rate_hz"]
     width = _samples(settings["context_ms"], hz)
     stride = _samples(settings["stride_ms"], hz)
-    tail = _samples(settings["label_duration_ms"], hz)
-    if tail > width:
-        raise ValueError("Label interval exceeds input context")
-    first = tail + (-(start + tail) % stride)
+    first = 1 + (-(start + 1) % stride)
     for end in range(first, len(signal) + 1, stride):
-        if mask[end - tail:end].all():
+        if mask[end - 1]:
             available = signal[max(0, end - width):end]
             context = np.zeros((signal.shape[1], width), dtype=np.float32)
             context[:, -len(available):] = available.T

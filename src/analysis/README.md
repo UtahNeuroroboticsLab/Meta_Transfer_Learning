@@ -54,23 +54,19 @@ off-diagonal covariance penalty or test-participant calibration.
 
 ## Matched inputs
 
-After splitting, provide each trial as samples by channels, its start on the
-resampled recording clock, and a boolean mask for the selected gesture.
-Use [labeled_windows](../tools/windows.py) once for both models. It yields
-(endpoint, EMG context, KDF gesture class). Only the context is model input.
-GoodChannels timing selects offline examples, not an online trigger. Key each
-example by recording, source trial and exclusive endpoint. The entire
-trailing label interval must be active. Short history is left-padded, never
-borrowed from another trial. This experimental branch selects the GoodChannels trainKin mask.
-The gesture class still comes from the prompt. Project native labels to
-complete recording-aligned bins, requiring every native sample to be active.
-Pass the actual label clock and the corresponding preprocessed trial samples.
-Never fall back to trainKin_original on missing or short bursts.
+After splitting, pass independently preprocessed EMG (complete recording-aligned
+bins within the trial), the trial and native label rate to
+[labeled_windows](../tools/windows.py) once for both models. It yields
+(exclusive recording endpoint, past-only context, KDF gesture class).
+Only the context is model input. Left-pad short history with zeros.
 
-For coverage QC, compare trainKin_original and trainKin on the same registered
-GoodChannels all_trials records, counting trials with at least one eligible
-endpoint and the intersection of endpoint IDs. Report missing inputs separately.
-A change in accuracy on different eligible sets is not a paired improvement.
+Use the first active trainKin sample in the prompted column plus the saved
+pre-padding to estimate onset. Skip missed bursts and starts at sample zero
+where padding may be clipped. Keep only recording-grid endpoints in
+[80, 120) ms after onset; do not snap to a nearby endpoint or use cue fallback.
+A pulse may miss the 50 ms grid. This adapts Meta's prompt-relative pulse
+to offline GoodChannels timing; it does not require sustained activation.
+Key each example by recording, source trial and endpoint.
 The offline detector uses whole-record statistics; do not reuse its normalized
 waveform as model input or claim online performance.
 

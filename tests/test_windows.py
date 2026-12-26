@@ -11,8 +11,8 @@ class WindowTests(unittest.TestCase):
 
     def test_grid_padding_and_label_gap(self):
         signal = np.arange(1200, dtype=np.float32)[:, None]
-        mask = np.ones(len(signal), dtype=bool)
-        mask[600] = False
+        mask = np.zeros(len(signal), dtype=bool)
+        mask[[589, 1189]] = True
         rows = list(trial_windows(signal, mask, 10, self.window))
         self.assertEqual([e for e, _ in rows], [600, 1200])
         first = rows[0][1]
@@ -36,35 +36,29 @@ class WindowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(trial_windows(np.zeros((10, 2)), np.ones(9, bool), 0, self.window))
 
-    def test_burst_instead_of_cue(self):
-        cue = np.ones((15000, 1))
-        burst = np.zeros_like(cue)
-        trial = dict(start_idx=0, end_idx=len(cue), gesture=0,
-                     trainKin=burst, trainKin_original=cue)
-        signal = np.zeros((1000, 2))
+    def test_goodchannels_pulse(self):
+        labels = np.zeros((15000, 2))
+        labels[:, 0] = 1  # Never switch to another gesture.
+        trial = dict(start_idx=0, end_idx=len(labels), gesture=1,
+                     trainKin=labels, trainKin_original=np.ones_like(labels),
+                     auto_label_metadata={"pre_pad_ms": 40})
 
-        def ends(settings):
-            return [e for e, _, _ in labeled_windows(signal, trial, 30000, settings)]
+        def targets(start):
+            labels[:, 1] = 0
+            if start is not None:
+                labels[start:, 1] = 1
+            rows = labeled_windows(np.zeros((1000, 2)), trial, 30000, self.window)
+            return [(end, target) for end, _, target in rows]
 
-        self.assertEqual(ends(self.window), [])
-        self.assertEqual(ends(dict(self.window, timing_source="trainKin_original")),
-                         [500, 600, 700, 800, 900, 1000])
-        burst[7500:] = 1
-        self.assertEqual(ends(self.window), [1000])
-        burst[7501] = 0
-        self.assertEqual(ends(self.window), [])
-        del trial["trainKin"]
-        with self.assertRaises(KeyError):
-            ends(self.window)
-
-    def test_prompt_class_and_detected_timing(self):
-        burst = np.zeros((15000, 2))
-        burst[:, 0] = 1  # Another column cannot override the prompt.
-        burst[7500:, 1] = 1
-        trial = dict(start_idx=0, end_idx=len(burst), gesture=1, trainKin=burst)
-        signal = np.zeros((1000, 2))
-        rows = labeled_windows(signal, trial, 30000, self.window)
-        self.assertEqual([(end, target) for end, _, target in rows], [(1000, 1)])
+        self.assertEqual(targets(None), [])
+        self.assertEqual(targets(0), [])  # Clipped padding.
+        # Endpoint at 200 ms: padded start + 40 ms + [80, 120) ms.
+        self.assertEqual(targets(2400), [(400, 1)])
+        self.assertEqual(targets(2401), [])
+        self.assertEqual(targets(1200), [])
+        self.assertEqual(targets(1201), [(400, 1)])
+        with self.assertRaises(ValueError):
+            trial_mask(trial, 30000, dict(self.window, timing_source="trainKin_original"))
         with self.assertRaises(ValueError):
             trial_mask(trial, 30000, dict(self.window, class_source="trainKin"))
 
@@ -72,4 +66,4 @@ class WindowTests(unittest.TestCase):
         trial = dict(start_idx=1, end_idx=47, gesture=1, trainKin=np.ones((46, 2)))
         first, mask = trial_mask(trial, 30000, self.window)
         self.assertEqual(first, 1)
-        np.testing.assert_array_equal(mask, [True, True])
+        np.testing.assert_array_equal(mask, [False, False])
