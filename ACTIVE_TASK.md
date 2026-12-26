@@ -9,6 +9,11 @@ eligible targets sampled once using a fixed seed. Compare the linear SVM
 with the mean + SD adapter and frozen Meta decoder. Report paired fold
 accuracies and their mean and sample SD. See study_config.json.
 
+Right-hand Utah procedure order: left (away from palm), right (toward
+palm), up, down, tap (legacy "press"). Use meta_output_ids() for both
+decoder columns and teacher targets. Do not reuse historical permutations
+or include index/middle outputs. Historical results have not been rescored.
+
 Use KDF gesture identity and the GoodChannels onset-relative [80, 120) ms
 pulse on a 5 ms recording grid. Score each trial once using each model's
 peak class score in [-50, 150) ms relative to the grid step immediately
@@ -21,7 +26,7 @@ require split boundaries before preprocessing and never join gaps.
 Timing is offline eligibility, not an online trigger. Accuracy is untested.
 
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
-assignments and validation. Confirm gesture mapping, signal processing,
+assignments and validation. Confirm signal processing,
 SVM C, adapter details, optimization, hypothesis,
 data version and output location before running.
 

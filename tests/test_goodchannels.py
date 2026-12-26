@@ -34,6 +34,13 @@ class GoodChannelsTest(unittest.TestCase):
             h["data"] = x.T
             h.attrs["Fs"] = 30000
 
+    def test_right_hand_output_order(self):
+        from src.tools.study import meta_output_ids
+
+        outputs = meta_output_ids()
+        self.assertEqual(outputs, [7, 6, 8, 5, 4])
+        self.assertEqual(set(outputs), set(range(4, 9)))
+
     def test_labels(self):
         trials = gc.label_session(self.dataset, self.session)
         self.assertEqual([t["gesture"] for t in trials], [0, 4])

@@ -20,6 +20,12 @@ def _read_config():
     return config
 
 
+def meta_output_ids():
+    """Shared decoder and teacher column order, indexed by Utah KDF class."""
+    mapping = _read_config()["protocol"]["gesture_mapping"]
+    return [row["output"] for row in mapping]
+
+
 def recording_registry():
     """Allow data preparation without approving a training protocol."""
     return _read_config()["protocol"]["recording_to_participant"]

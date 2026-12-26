@@ -75,7 +75,13 @@
         ]
       }
     },
-    "gesture_mapping": null,
+    "gesture_mapping": [
+      {"utah": "thumb left",  "meta": "thumb_out",   "output": 7},
+      {"utah": "thumb right", "meta": "thumb_in",    "output": 6},
+      {"utah": "thumb up",    "meta": "thumb_up",    "output": 8},
+      {"utah": "thumb down",  "meta": "thumb_down",  "output": 5},
+      {"utah": "thumb tap",   "meta": "thumb_click", "output": 4}
+    ],
     "channels": null,
     "signal_units": null,
     "preprocessing": null,
