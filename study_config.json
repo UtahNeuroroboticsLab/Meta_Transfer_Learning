@@ -84,7 +84,12 @@
     ],
     "channels": null,
     "signal_units": null,
-    "preprocessing": null,
+    "preprocessing": {
+      "source": "aligned_ns5",
+      "resampling": "polyphase",
+      "filter_phase": "offline_zero_phase",
+      "normalization": null
+    },
     "windowing": {
       "sample_rate_hz": 2000,
       "context_ms": 1000,

@@ -98,6 +98,7 @@ def remove_short_runs(mask, min_len):
 
 
 def preprocess_emg(raw):
+    """Detector and QC only. Never use this normalized waveform as model input."""
     if raw.ndim != 2:
         raise ValueError(f"Expected 2D EMG, got {raw.shape}")
     if raw.shape[0] == PROFILE["input_channels"] and raw.shape[1] != PROFILE["input_channels"]:

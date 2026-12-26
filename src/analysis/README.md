@@ -52,6 +52,20 @@ of sample variance plus epsilon. Average errors equally across gestures
 with enough observations; without any, use cross-entropy alone. No
 off-diagonal covariance penalty or test-participant calibration.
 
+## Separate signal paths
+
+- **Timing only:** GoodChannels retains its original filtering, whole-record
+  normalization and detection. Its saved ns5_vector is for QC, not training.
+- **Shared model signal:** after splitting, call
+  [model_partition](../tools/preprocessing.py) on the aligned NS5 export
+  with one contiguous native [start, stop) range. Apply the verified notch
+  at the native rate, anti-alias and resample, then high-pass once.
+  The returned samples and partition_start feed both window functions.
+  All channels remain in acquisition order; units, channel selection and
+  normalization still need approval. There is no whole-record z-score.
+  Zero-phase filtering uses future samples within the partition, so this
+  is offline preprocessing, not a causal streaming implementation.
+
 ## Matched inputs
 
 After splitting, pass independently preprocessed EMG (complete recording-aligned

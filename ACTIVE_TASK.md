@@ -25,6 +25,11 @@ starts within a contiguous recording partition. Pad only at its start;
 require split boundaries before preprocessing and never join gaps.
 Timing is offline eligibility, not an online trigger. Accuracy is untested.
 
+Shared offline signal preparation now reads aligned NS5 partitions separately
+from GoodChannels. Preserve the native notch, resample with anti-aliasing,
+then high-pass once. Synthetic checks only; channel order, units and model
+normalization remain open. No model fitting or real-data runner enabled.
+
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm signal processing,
 SVM C, adapter details, optimization, hypothesis,

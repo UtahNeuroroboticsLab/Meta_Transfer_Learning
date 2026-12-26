@@ -37,6 +37,19 @@ def window_settings():
     return protocol["windowing"], protocol["methods"]["baseline"]["features"]
 
 
+def model_signal_settings():
+    """Share acquisition and verified filter parameters, not detector outputs."""
+    config = _read_config()
+    protocol = config["protocol"]
+    native = config["legacy_goodchannels"]
+    return {
+        **{k: native[k] for k in ("fs", "input_channels", "filter_order",
+                                 "notch_hz", "highpass_hz")},
+        **protocol["preprocessing"],
+        "sample_rate_hz": protocol["windowing"]["sample_rate_hz"],
+    }
+
+
 def legacy_settings():
     return _read_config()["legacy_goodchannels"]
 
