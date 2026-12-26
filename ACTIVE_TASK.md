@@ -2,7 +2,7 @@
 
 Experimental branch only: evaluate GoodChannels timing before any merge. No training authorized. The earlier Nov 25 run remains paused.
 
-Micah confirmed seven distinct participants across seven datasets (45 sessions). See study_config.json for IDs and AGENTS.md for the three standard comparisons. Do not infer identities for future datasets.
+The active registry contains six distinct participants across six datasets (39 sessions). See study_config.json for IDs and AGENTS.md for the three standard comparisons. Do not infer identities for future datasets.
 
 Development plan: three folds per experiment, with the same three distinct
 eligible targets sampled once using a fixed seed. Compare the linear SVM
@@ -23,9 +23,8 @@ data version and output location before running.
 The shared MATLAB alignment tools and GoodChannels label review now live in
 the clone. Synthetic alignment, Python input checks and notebook execution
 passed; synthetic trial fields matched the historical builder. This does not
-validate real recordings. Exclude Oct 24 from future experiments per Micah;
-retain the source registry. Enforce this in the eligibility plan before training
-and resolve remaining missing aligned inputs.
+validate real recordings. Use the shared registry for eligibility; resolve
+remaining missing aligned inputs before training.
 
 Shared fold and paired-score checks pass synthetic tests. They do not assign
 folds, decide eligibility, or approve model preprocessing. The shared runner, local JSON
