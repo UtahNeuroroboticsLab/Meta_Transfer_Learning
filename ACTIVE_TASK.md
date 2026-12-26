@@ -17,6 +17,23 @@ trailing interval. No fallback or exclusions. Review coverage before merging;
 synthetic checks cover paired window targets, not classification accuracy.
 Treat detected timing as offline eligibility, not a model input or online
 trigger. Review test-time availability before making deployment claims.
+
+Next planned check within the standard designs: GoodChannels event timing.
+Meta's discrete_gestures_data_module.yaml and transforms.py create a target
+pulse 80–120 ms after the annotated event. In cler.py, −50 to +250 ms is
+a prediction-matching tolerance, not a required duration of EMG activity.
+Our 250 ms continuously active tail (introduced in 927b056) is a separate
+Utah eligibility rule, independent of SVM feature chunk length.
+
+Before training, compare current eligibility with event-based eligibility
+on the same GoodChannels detections, retaining KDF classes. First agree on
+the event anchor (padded onset is not necessarily physiological onset) and
+how to align a 40 ms pulse with a 50 ms grid without dropping events.
+Count missed detections, eligible trials and overlap by participant and
+gesture; separate missing inputs. Keep context, stride and features fixed.
+Use identical examples for both models; do not compare accuracy across
+different trial sets as a paired gain. No settings changed or runs approved.
+
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm gesture mapping, signal processing,
 scoring unit, SVM C, adapter details, optimization, hypothesis,
