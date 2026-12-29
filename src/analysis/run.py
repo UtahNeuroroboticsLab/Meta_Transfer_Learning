@@ -1,4 +1,4 @@
-"""One orchestration path for all three designs. No built-in training backend."""
+"""One orchestration path for all three designs. Explicit inputs required for fitting."""
 import argparse
 import hashlib
 import json
@@ -41,6 +41,15 @@ def checked_plan(protocol, units):
                           odd_extra=splits["odd_extra"])
             plan.append((design, number, fold, parts))
     return plan
+
+
+def run_paired(name, units, prepare, *, checkpoint, reference, device):
+    """Run the configured methods only after the full protocol gate passes."""
+    from functools import partial
+    from src.tools import backends
+
+    adapter = partial(backends.neural, checkpoint=checkpoint, reference=reference, device=device)
+    return run(name, units, prepare, adapter, backends.baseline)
 
 
 def run(name, units, prepare, neural, baseline):

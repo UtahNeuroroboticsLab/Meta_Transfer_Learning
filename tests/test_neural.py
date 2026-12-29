@@ -9,6 +9,7 @@ from src.tools.neural import AlignmentLoss, FrozenMetaWithAdapter
 class NeuralTests(unittest.TestCase):
     def test_frozen_decoder_and_mapped_gradient(self):
         decoder = nn.Sequential(nn.Dropout(), nn.Conv1d(16, 9, 1))
+        decoder.stride, decoder.left_context = 1, 0
         model = FrozenMetaWithAdapter(decoder).train()
         self.assertFalse(decoder.training)
         self.assertTrue(model.adapter.training)

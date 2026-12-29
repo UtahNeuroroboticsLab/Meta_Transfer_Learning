@@ -2,7 +2,7 @@
 
 This is the shared workflow directory for unseen-participant, half-target and within-person held-session evaluation. See [working rules](../../AGENTS.md#standard-experiments) for split definitions and [study settings](../../study_config.json) for approved parameters.
 
-Use one runner with shared [tools](../tools/), not three copies. For each fold, produce a paired result with the holdout key, scored example count, neural accuracy and non-neural baseline accuracy. Keep generated runs, weights and raw data out of this directory. The shared orchestration API is available; no training backend is enabled.
+Use one runner with shared [tools](../tools/), not three copies. For each fold, produce a paired result with the holdout key, scored example count, neural accuracy and non-neural baseline accuracy. Keep generated runs, weights and raw data out of this directory. Paired backends are available behind the protocol gate; no study run is authorized.
 
 ## Shared evaluation sequence
 
@@ -66,7 +66,20 @@ mapped logits (batch, Utah class, decoder time) and adapted EMG. Select the
 agreed endpoint before cross-entropy; use sigmoid only for prediction.
 AlignmentLoss expects differentiable adapted features and fixed native Meta
 reference features in the configured group order, with Utah-order class IDs.
-Neither reference extraction nor checkpoint loading is implemented here.
+[Alignment features](../tools/alignment.py) use channel-major nonoverlapping
+windows with MAV, log10 difference norm, ridge AR4 and a soft histogram.
+Only native Meta rows set the histogram scale. Keep reference selection
+independent of Utah evaluation. Do not interpret training features as
+independent evidence of translation fidelity.
+
+[Checkpoint loading](../tools/checkpoint.py) requires the external Meta
+reference package on PYTHONPATH and a local discrete-gesture checkpoint
+matching the configured SHA-256. No downloads. Load in an isolated training
+process before concurrent work (Torch 2.4 uses process-global safe globals).
+The adapter sees the full context. Trim the leading stride remainder from
+its output before decoding so the final convolution ends on the last input
+sample. This shifts the recurrent sequence, not the labels or the SVM.
+Use only the final mapped logits per context.
 
 ## Separate signal paths
 
@@ -139,7 +152,12 @@ The SVM features are distinct from the neural alignment loss features.
   (zero-based targets). Use sigmoid outputs for the NN and one-vs-rest
   decision scores for the SVM. Maximize separately across time and classes;
   ties favor earliest time then lowest class index. Supply fresh models
-  each fold. No checkpoint or training implementation is selected here.
+  each fold. For the built-in pair use run_paired(name, units, prepare,
+  checkpoint=..., reference=..., device=...). Fit is (contexts, class_ids);
+  reference is (native Meta contexts, mapped int64 class_ids). Both use
+  batch x channels x samples. The caller supplies split-safe preparation.
+  AdamW uses fixed epochs and the SVM fixed C. Neither tunes on validation;
+  keep validation separate. No study loader or CLI fitting command is enabled.
 - Set UTAH_RESULTS_ROOT locally to one existing absolute directory outside
   the checkout once approved. run(name, units, prepare, neural, baseline)
   requires a clean Git revision and writes one exclusive-create JSON report

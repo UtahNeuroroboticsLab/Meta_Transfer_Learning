@@ -1,4 +1,4 @@
-"""Utah adapter and frozen discrete-gesture decoder. No checkpoint or fitting."""
+"""Utah adapter and frozen discrete-gesture decoder. The decoder stays in evaluation mode."""
 import torch
 from torch import nn
 from torch.nn.utils.parametrizations import weight_norm
@@ -79,7 +79,14 @@ class FrozenMetaWithAdapter(nn.Module):
     def forward(self, x):
         adapted = self.adapter(x)
         # Do not use no_grad: gradients must reach the adapter through Meta.
-        logits = self.meta_model(adapted)
+        # Shift the convolution grid, not the input context or labels. The
+        # last valid kernel then ends on the very last observed sample.
+        stride = self.meta_model.stride
+        kernel = self.meta_model.left_context + 1
+        if adapted.shape[-1] < kernel or stride < 1:
+            raise ValueError("Invalid decoder timing")
+        phase = (adapted.shape[-1] - kernel) % stride
+        logits = self.meta_model(adapted[..., phase:])
         return logits.index_select(1, self.outputs), adapted
 
 

@@ -8,6 +8,7 @@ dependencies:
       - numpy==1.26.4
       - scipy==1.14.1
       - h5py==3.12.1
+      - omegaconf==2.3.0
       - torch==2.4.1
       - scikit-learn==1.5.2
       - matplotlib==3.9.2

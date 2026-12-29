@@ -30,20 +30,17 @@ from GoodChannels. Preserve the native notch, resample with anti-aliasing,
 then high-pass once and convert counts to microvolts using the verified
 NS5 ranges. Synthetic tests check gain and reject floating-point input.
 No waveform z-score or extra Reinhard pass. Use the shared 14-channel hardware
-selection for both models. Meta physical units remain open. No model fitting or real-data runner enabled.
+selection for both models. Meta physical units remain open.
+The paired runner now accepts shared prepared inputs and independent native
+Meta references. Strict local checkpoint loading matched all 20 tensors;
+synthetic logits matched the released architecture. The historical MAV
+feature variant matched on synthetic data. Phase-align the decoder after
+the adapter so its last kernel ends at the final input sample. This does
+not imply causal streaming equivalence. No study training authorized.
 
-Neural components only: historical adapter matched exactly with shared
-random weights on synthetic inputs. Verified frozen gradient flow and
-grouped mean/SD arithmetic. No pretrained weights loaded. Before runner
-integration, verify checkpoint, reference feature definitions and ordering,
-and score timestamps: the final convolution output indexes sample 1990
-of 2000 (zero-based), nine samples before the last input sample. The
-adapter also mixes time within the context. Do not claim streaming parity.
-
-Next: settle eligibility, E02 split unit and odd-count handling, seed,
-assignments and validation. Confirm signal processing,
-SVM C, feature extraction details, optimization, hypothesis,
-data version and output location before running.
+Next: confirm eligible recordings, split-safe data preparation, native
+reference selection, E02 unit and odd-count rule, seed, folds, validation,
+SVM C, batch size, epochs, hypothesis, data version and results root.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
 the clone. Synthetic alignment, Python input checks and notebook execution
@@ -55,5 +52,5 @@ Shared fold and paired-score checks pass synthetic tests. They do not assign
 folds, decide eligibility, or approve model preprocessing. The shared runner, local JSON
 report and plot, and pinned Python environment are in place. A synthetic
 nine-fold test exercised paired scoring, report readback and plotting.
-No study data backend or model fitting is enabled. Approve one external
+No real-data preparation callback is enabled. Approve one external
 results root before use. No real study scores were generated.

@@ -71,6 +71,39 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plot_report(report)
 
+    def test_paired_backends(self):
+        import numpy as np
+        from torch import nn
+        from src.tools.study import _read_config
+
+        protocol = _read_config()["protocol"]
+        protocol.update({k: self.protocol[k] for k in ("seed", "data_version", "exclusions",
+                         "recording_to_participant", "splits")})
+        protocol["methods"]["baseline"]["C"] = 1.
+        protocol["methods"]["neural"]["optimization"].update(batch_size=5, epochs=1)
+        self.protocol.update(protocol)
+        rng = np.random.default_rng(7)
+        labels = np.arange(5)
+        reference = (rng.normal(size=(5, 16, 2000)).astype("f"), labels)
+
+        def prepare(parts, protocol):
+            x = rng.normal(size=(5, 14, 2000)).astype("f")
+            test = {u.recording: {100: rng.normal(size=(14, 2000)).astype("f")}
+                    for u in parts["test"]}
+            return (x, labels), None, test, dict.fromkeys(test, 0)
+
+        def fresh_decoder(path):
+            net = nn.Sequential(nn.Conv1d(16, 9, 21, stride=10))
+            net.stride, net.left_context = 10, 20
+            return net
+
+        with patch("src.tools.backends.load_decoder", side_effect=fresh_decoder) as loader:
+            path = run.run_paired("paired", self.units, prepare, checkpoint=None,
+                                  reference=reference, device="cpu")
+        rows = json.loads(path.read_text())["folds"]
+        self.assertEqual(loader.call_count, 9)
+        self.assertEqual([row["n"] for row in rows], [4]*3 + [2]*3 + [1]*3)
+
     def test_last_fold_checked_before_first_model(self):
         self.protocol["splits"]["assignments"]["E03"][-1]["test"] = ["A_1"]
         prepare = Mock()

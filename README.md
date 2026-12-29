@@ -17,7 +17,7 @@ From the checkout root, create a separate environment with
 Use that interpreter for VS Code and its Python notebook kernel. Check dependencies
 with `python -m pip check`. The [environment](environment.yml) pins the Python
 runtime and direct packages for preparation, synthetic tests and reporting.
-It does not install MATLAB, GPU drivers, Meta checkpoints or a training backend.
+It does not install MATLAB, GPU drivers, Meta's reference Python package or checkpoints.
 
 Run `python -m src.analysis.run` to check pending decisions without loading
 recordings. See [runner and report usage](src/analysis/README.md#runner-and-reports).
