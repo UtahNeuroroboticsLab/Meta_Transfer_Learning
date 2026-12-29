@@ -42,6 +42,7 @@ def model_partition(path, start, stop):
         span = slice(first * step, last * step)
         raw = data[span, :] if time_axis == 0 else data[:, span].T
 
+    raw = raw[:, cfg["retained_channels"]]
     if not np.isfinite(raw).all():
         raise ValueError("Nonfinite EMG")
     order = cfg["filter_order"]

@@ -65,7 +65,9 @@ off-diagonal covariance penalty or test-participant calibration.
   header ranges in study_config.json. Check calibration before adding new
   recordings. No waveform z-score or external Reinhard compression:
   the frozen decoder compresses internally. SVM feature standardization
-  remains fit-only. Acquisition order is preserved; channel selection is open.
+  remains fit-only. Both models use the same 14 retained channels in acquisition order.
+  Hardware channels 11 and 13 (zero-based indices 10 and 12) are nonfunctional
+  in the first 16. Do not insert zeros or apply the selection twice.
   Zero-phase filtering uses future samples within the partition, so this
   is offline preprocessing, not a causal streaming implementation.
 

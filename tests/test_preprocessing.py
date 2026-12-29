@@ -28,6 +28,9 @@ class ModelSignalTests(unittest.TestCase):
         t = np.arange(n) / fs
         for i, freq in enumerate((60, 10, 1500, 150, 40)):
             raw[fs:-fs, i] = np.rint(1000 * np.sin(2 * np.pi * freq * t))
+        raw[:, [10, 12]] = raw[:, 3:4]
+        raw[:, 11] = raw[:, 3]
+        raw[:, 13] = raw[:, 4]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "synthetic.h5"
             for transpose in (False, True):
@@ -36,7 +39,9 @@ class ModelSignalTests(unittest.TestCase):
                     f["data"] = raw.T if transpose else raw
                 signal, start = model_partition(path, fs - 1, fs + n + 1)
                 self.assertEqual(start, hz)
-                self.assertEqual(signal.shape, (4 * hz, raw.shape[1]))
+                self.assertEqual(signal.shape, (4 * hz, 14))
+                np.testing.assert_array_equal(signal[:, 10:12], signal[:, 3:5])
+                self.assertFalse(signal[:, 12:].any())
                 rms = np.std(signal[hz:-hz], axis=0)
                 # Check filter response in count-equivalent units after calibration.
                 rms /= 8191 / 32767

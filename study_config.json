@@ -82,7 +82,7 @@
       {"utah": "thumb down",  "meta": "thumb_down",  "output": 5},
       {"utah": "thumb tap",   "meta": "thumb_click", "output": 4}
     ],
-    "channels": null,
+    "channels": "legacy_goodchannels.retained_channels",
     "signal_units": {
       "source": "int16_counts",
       "model": "microvolts",

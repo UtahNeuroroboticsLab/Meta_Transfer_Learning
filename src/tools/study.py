@@ -42,9 +42,11 @@ def model_signal_settings():
     config = _read_config()
     protocol = config["protocol"]
     native = config["legacy_goodchannels"]
+    if protocol["channels"] != "legacy_goodchannels.retained_channels":
+        raise ValueError("Unknown Utah channel selection")
     return {
         **{k: native[k] for k in ("fs", "input_channels", "filter_order",
-                                 "notch_hz", "highpass_hz")},
+                                 "notch_hz", "highpass_hz", "retained_channels")},
         **protocol["preprocessing"],
         "units": protocol["signal_units"],
         "sample_rate_hz": protocol["windowing"]["sample_rate_hz"],
