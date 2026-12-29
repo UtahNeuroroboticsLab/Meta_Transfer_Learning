@@ -7,11 +7,19 @@ from .study import model_signal_settings
 
 
 def model_partition(path, start, stop):
-    """Read only [start, stop) native samples. Return samples x channels, origin."""
+    """Read only [start, stop) native samples. Return microvolts (samples x channels), origin."""
     cfg = model_signal_settings()
     if (cfg["source"], cfg["resampling"], cfg["filter_phase"]) != (
             "aligned_ns5", "polyphase", "offline_zero_phase"):
         raise ValueError("Unsupported model signal preparation")
+    units = cfg["units"]
+    if (units["source"], units["model"], cfg["normalization"]) != (
+            "int16_counts", "microvolts", "none"):
+        raise ValueError("Unsupported Utah signal units or normalization")
+    counts, uv = units["positive_full_scale_counts"], units["positive_full_scale_uv"]
+    if not (0 < counts <= np.iinfo(np.int16).max and np.isfinite(uv) and uv > 0):
+        raise ValueError("Invalid symmetric NS5 calibration")
+    uv_per_count = uv / counts
     fs, target = cfg["fs"], cfg["sample_rate_hz"]
     step, remainder = divmod(fs, target)
     if remainder or step < 1:
@@ -22,6 +30,8 @@ def model_partition(path, start, stop):
     last = stop // step
     with h5py.File(path, "r") as recording:
         data = recording["data"]
+        if data.dtype.kind != "i" or data.dtype.itemsize != 2:
+            raise ValueError("Expected unscaled int16 NS5 counts")
         if np.asarray(recording.attrs["Fs"]).item() != fs:
             raise ValueError("Unexpected recording rate")
         if data.ndim != 2 or data.shape.count(cfg["input_channels"]) != 1:
@@ -41,5 +51,5 @@ def model_partition(path, start, stop):
     for channel, samples in enumerate(raw.T):
         filtered = sosfiltfilt(notch, samples.astype(np.float64))
         reduced = resample_poly(filtered, 1, step)
-        result[:, channel] = sosfiltfilt(high, reduced)
+        result[:, channel] = sosfiltfilt(high, reduced) * uv_per_count
     return result, first

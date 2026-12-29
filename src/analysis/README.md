@@ -61,8 +61,11 @@ off-diagonal covariance penalty or test-participant calibration.
   with one contiguous native [start, stop) range. Apply the verified notch
   at the native rate, anti-alias and resample, then high-pass once.
   The returned samples and partition_start feed both window functions.
-  All channels remain in acquisition order; units, channel selection and
-  normalization still need approval. There is no whole-record z-score.
+  Convert filtered counts once to microvolts using the symmetric NS5
+  header ranges in study_config.json. Check calibration before adding new
+  recordings. No waveform z-score or external Reinhard compression:
+  the frozen decoder compresses internally. SVM feature standardization
+  remains fit-only. Acquisition order is preserved; channel selection is open.
   Zero-phase filtering uses future samples within the partition, so this
   is offline preprocessing, not a causal streaming implementation.
 

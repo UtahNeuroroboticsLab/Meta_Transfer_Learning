@@ -10,6 +10,16 @@ from src.tools.study import model_signal_settings
 
 
 class ModelSignalTests(unittest.TestCase):
+    def test_reject_already_scaled_input(self):
+        cfg = model_signal_settings()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "scaled.h5"
+            with h5py.File(path, "w") as f:
+                f.attrs["Fs"] = cfg["fs"]
+                f["data"] = np.zeros((3000, cfg["input_channels"]), np.float32)
+            with self.assertRaisesRegex(ValueError, "unscaled int16"):
+                model_partition(path, 0, 3000)
+
     def test_filters_and_partition_isolation(self):
         cfg = model_signal_settings()
         fs, hz = cfg["fs"], cfg["sample_rate_hz"]
@@ -28,6 +38,8 @@ class ModelSignalTests(unittest.TestCase):
                 self.assertEqual(start, hz)
                 self.assertEqual(signal.shape, (4 * hz, raw.shape[1]))
                 rms = np.std(signal[hz:-hz], axis=0)
+                # Check filter response in count-equivalent units after calibration.
+                rms /= 8191 / 32767
                 self.assertTrue((rms[:3] < 35).all(), rms)
                 self.assertAlmostEqual(rms[3], 707, delta=10)
                 # A single zero-phase high-pass halves amplitude at cutoff.

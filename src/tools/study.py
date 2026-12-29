@@ -46,6 +46,7 @@ def model_signal_settings():
         **{k: native[k] for k in ("fs", "input_channels", "filter_order",
                                  "notch_hz", "highpass_hz")},
         **protocol["preprocessing"],
+        "units": protocol["signal_units"],
         "sample_rate_hz": protocol["windowing"]["sample_rate_hz"],
     }
 

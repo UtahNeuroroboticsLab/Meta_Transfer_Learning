@@ -83,12 +83,17 @@
       {"utah": "thumb tap",   "meta": "thumb_click", "output": 4}
     ],
     "channels": null,
-    "signal_units": null,
+    "signal_units": {
+      "source": "int16_counts",
+      "model": "microvolts",
+      "positive_full_scale_counts": 32767,
+      "positive_full_scale_uv": 8191
+    },
     "preprocessing": {
       "source": "aligned_ns5",
       "resampling": "polyphase",
       "filter_phase": "offline_zero_phase",
-      "normalization": null
+      "normalization": "none"
     },
     "windowing": {
       "sample_rate_hz": 2000,
