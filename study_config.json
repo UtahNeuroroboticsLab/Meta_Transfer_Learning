@@ -159,7 +159,15 @@
           "minimum_channel_windows_per_gesture": 2
         },
         "decoder_checkpoint": null,
-        "adapter_architecture": null,
+        "adapter_architecture": {
+          "output_channels": 16,
+          "hidden_channels": 48,
+          "kernel_size": 5,
+          "norm_groups": 8,
+          "dilations": [1, 2, 4, 8],
+          "initial_residual_scale": 0.1,
+          "initial_output_gain": 0.25
+        },
         "optimization": null
       }
     },

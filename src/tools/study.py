@@ -26,6 +26,11 @@ def meta_output_ids():
     return [row["output"] for row in mapping]
 
 
+def neural_settings():
+    """Architecture and objective for synthetic checks, not training approval."""
+    return _read_config()["protocol"]["methods"]["neural"]
+
+
 def recording_registry():
     """Allow data preparation without approving a training protocol."""
     return _read_config()["protocol"]["recording_to_participant"]
@@ -48,6 +53,7 @@ def model_signal_settings():
         **{k: native[k] for k in ("fs", "input_channels", "filter_order",
                                  "notch_hz", "highpass_hz", "retained_channels")},
         **protocol["preprocessing"],
+        "context_ms": protocol["windowing"]["context_ms"],
         "units": protocol["signal_units"],
         "sample_rate_hz": protocol["windowing"]["sample_rate_hz"],
     }

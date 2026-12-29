@@ -32,9 +32,17 @@ NS5 ranges. Synthetic tests check gain and reject floating-point input.
 No waveform z-score or extra Reinhard pass. Use the shared 14-channel hardware
 selection for both models. Meta physical units remain open. No model fitting or real-data runner enabled.
 
+Neural components only: historical adapter matched exactly with shared
+random weights on synthetic inputs. Verified frozen gradient flow and
+grouped mean/SD arithmetic. No pretrained weights loaded. Before runner
+integration, verify checkpoint, reference feature definitions and ordering,
+and score timestamps: the final convolution output indexes sample 1990
+of 2000 (zero-based), nine samples before the last input sample. The
+adapter also mixes time within the context. Do not claim streaming parity.
+
 Next: settle eligibility, E02 split unit and odd-count handling, seed,
 assignments and validation. Confirm signal processing,
-SVM C, adapter details, optimization, hypothesis,
+SVM C, feature extraction details, optimization, hypothesis,
 data version and output location before running.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in

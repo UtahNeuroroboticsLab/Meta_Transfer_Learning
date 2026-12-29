@@ -52,6 +52,22 @@ of sample variance plus epsilon. Average errors equally across gestures
 with enough observations; without any, use cross-entropy alone. No
 off-diagonal covariance penalty or test-participant calibration.
 
+## Neural components
+
+[Adapter](../tools/neural.py) maps retained Utah channels to a learned Meta
+representation, not reconstructed electrode measurements. The historical
+weight-normalized temporal stack uses two depthwise/pointwise layers per
+residual block, GroupNorm and SiLU. Symmetric kernels and normalization
+span samples within a context. Do not reuse earlier outputs as causal scores.
+
+Supply the raw discrete-gesture network to FrozenMetaWithAdapter. It stays
+in evaluation mode with gradients flowing through it to the adapter. Returns
+mapped logits (batch, Utah class, decoder time) and adapted EMG. Select the
+agreed endpoint before cross-entropy; use sigmoid only for prediction.
+AlignmentLoss expects differentiable adapted features and fixed native Meta
+reference features in the configured group order, with Utah-order class IDs.
+Neither reference extraction nor checkpoint loading is implemented here.
+
 ## Separate signal paths
 
 - **Timing only:** GoodChannels retains its original filtering, whole-record
