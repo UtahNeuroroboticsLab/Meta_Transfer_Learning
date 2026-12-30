@@ -39,7 +39,7 @@ the adapter so its last kernel ends at the final input sample. This does
 not imply causal streaming equivalence. No study training authorized.
 
 Next: resolve missing recordings and exclusions, native
-reference selection, E02 unit and odd-count rule, seed, folds, validation,
+reference selection, E02 odd-session rule, seed, folds, validation,
 native LinearSVC C, batch size, epochs, hypothesis, data version and results root.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
@@ -56,8 +56,10 @@ For trusted local files only (pickle metadata), use session_inventory()
 in src/tools/inputs.py to check complete recordings and exact duplicate
 signals. The local audit found missing pairs and no exact duplicates.
 Missing recordings are not automatically excluded.
-Use prepare_sessions as the run_paired callback only if whole-session
-splits are approved. It ignores saved splits and reads NS5 separately
+E02 splits by whole session and still scores individual trials. A future
+learning curve would vary target training sessions against fixed test
+sessions; its increments and compute budget remain undecided.
+Use prepare_sessions as the run_paired callback. It ignores saved splits and reads NS5 separately
 per recording. One session passed both window paths. Trial splits are
 not supported by this callback. No real folds have been assigned.
 

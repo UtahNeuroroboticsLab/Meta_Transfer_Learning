@@ -113,7 +113,7 @@
       "E01": "unseen_participant",
       "E02": "half_target",
       "E03": "within_participant_one_held_session",
-      "half_split_unit": null,
+      "half_split_unit": "session",
       "odd_extra": null,
       "validation": null,
       "assignments": null
