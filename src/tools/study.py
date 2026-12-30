@@ -20,10 +20,13 @@ def _read_config():
     return config
 
 
+def gesture_mapping():
+    return _read_config()["protocol"]["gesture_mapping"]
+
+
 def meta_output_ids():
     """Shared decoder and teacher column order, indexed by Utah KDF class."""
-    mapping = _read_config()["protocol"]["gesture_mapping"]
-    return [row["output"] for row in mapping]
+    return [row["output"] for row in gesture_mapping()]
 
 
 def neural_settings():

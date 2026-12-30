@@ -38,7 +38,7 @@ feature variant matched on synthetic data. Phase-align the decoder after
 the adapter so its last kernel ends at the final input sample. This does
 not imply causal streaming equivalence. No study training authorized.
 
-Next: confirm eligible recordings, split-safe data preparation, native
+Next: resolve missing recordings and exclusions, native
 reference selection, E02 unit and odd-count rule, seed, folds, validation,
 native LinearSVC C, batch size, epochs, hypothesis, data version and results root.
 
@@ -52,5 +52,16 @@ Shared fold and paired-score checks pass synthetic tests. They do not assign
 folds, decide eligibility, or approve model preprocessing. The shared runner, local JSON
 report and plot, and pinned Python environment are in place. A synthetic
 nine-fold test exercised paired scoring, report readback and plotting.
-No real-data preparation callback is enabled. Approve one external
-results root before use. No real study scores were generated.
+For trusted local files only (pickle metadata), use session_inventory()
+in src/tools/inputs.py to check complete recordings and exact duplicate
+signals. The local audit found missing pairs and no exact duplicates.
+Missing recordings are not automatically excluded.
+Use prepare_sessions as the run_paired callback only if whole-session
+splits are approved. It ignores saved splits and reads NS5 separately
+per recording. One session passed both window paths. Trial splits are
+not supported by this callback. No real folds have been assigned.
+
+native_reference() requires explicit local Meta paths and pairs of
+zero-based prompt row and exclusive sample endpoint. Five mapped contexts
+passed a format check; no reference cohort or timing rule was selected.
+Approve one external results root before use. No real study scores were generated.
