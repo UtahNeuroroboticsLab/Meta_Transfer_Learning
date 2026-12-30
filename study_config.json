@@ -151,6 +151,7 @@
           "task": "cross_entropy",
           "alignment": "class_conditional_mean_and_sample_sd",
           "reference": "pooled_meta_standardization_per_gesture_targets",
+          "reference_split": "train",
           "groups": {
             "MAV": 1,
             "MFL": 1,

@@ -119,10 +119,20 @@ def prepare_sessions(parts, protocol):
     return development(parts["train"]), development(parts["validation"]), examples, truth
 
 
+def training_intervals(root):
+    """Read Meta's official interval manifest alongside the recordings."""
+    split = neural_settings()["loss"]["reference_split"]
+    if split != "train":
+        raise ValueError("Meta references require the training split")
+    corpus = pd.read_csv(root / "discrete_gestures_corpus.csv", float_precision="round_trip")
+    return {name: rows[["start", "end"]].to_numpy(dtype=float)
+            for name, rows in corpus[corpus["split"] == split].groupby("dataset")}
+
+
 def native_reference(selection):
     """Explicit trusted Meta paths -> (prompt row, exclusive sample endpoint) pairs.
 
-    No automatic file, stage or latency selection. Preserve native EMG values.
+    Only complete contexts inside a single training interval are eligible.
     """
     window, _ = window_settings()
     hz = window["sample_rate_hz"]
@@ -130,14 +140,21 @@ def native_reference(selection):
     channels = neural_settings()["adapter_architecture"]["output_channels"]
     mapping = {row["meta"]: i for i, row in enumerate(gesture_mapping())}
     x, y, seen = [], [], set()
+    manifests = {}
     for path, pairs in selection.items():
+        path = path.resolve()
+        if path.parent not in manifests:
+            manifests[path.parent] = training_intervals(path.parent)
+        intervals = manifests[path.parent].get(path.name)
+        if intervals is None:
+            raise ValueError("Recording outside Meta training split")
         prompts = pd.read_hdf(path, "prompts")
         with h5py.File(path, "r") as f:
             data = f["data"]
             if data.attrs["task"] != "discrete_gestures":
                 raise ValueError("Wrong native Meta task")
             for index, end in pairs:
-                key = path.resolve(), end
+                key = path, end
                 if (key in seen or not 0 <= index < len(prompts) or
                         not width <= end <= len(data)):
                     raise ValueError("Repeated or invalid reference selection")
@@ -145,6 +162,9 @@ def native_reference(selection):
                 prompt = prompts.iloc[index]
                 block = data[end-width:end]
                 times = block["time"]
+                if not np.any((intervals[:, 0] <= min(times[0], prompt["time"])) &
+                              (max(times[-1], prompt["time"]) < intervals[:, 1])):
+                    raise ValueError("Reference crosses a Meta training interval boundary")
                 emg = block["emg"].T
                 if (prompt["name"] not in mapping or
                         not times[0] <= prompt["time"] < times[-1] + 1 / hz or

@@ -28,6 +28,16 @@ class InputTests(unittest.TestCase):
             with h5py.File(path, "a") as f:
                 f.create_dataset("data", data=data).attrs["task"] = "discrete_gestures"
             selection = {path: [(i, (i+1)*width) for i in range(len(names))]}
+            manifest = path.parent / "discrete_gestures_corpus.csv"
+            header = "dataset,split,start,end\n"
+            for split in ("val", "test"):
+                manifest.write_text(header + f"native.h5,{split},0,10\n")
+                with self.assertRaisesRegex(ValueError, "training split"):
+                    inputs.native_reference(selection)
+            manifest.write_text(header + "native.h5,train,0,0.5\nnative.h5,train,0.5,10\n")
+            with self.assertRaisesRegex(ValueError, "boundary"):
+                inputs.native_reference(selection)
+            manifest.write_text(header + "native.h5,train,0,10\n")
             x, y = inputs.native_reference(selection)
             np.testing.assert_array_equal(y, np.arange(len(names))[::-1])
             self.assertTrue((x[:, 0] == 3).all())
