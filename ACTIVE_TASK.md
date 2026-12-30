@@ -39,7 +39,7 @@ the adapter so its last kernel ends at the final input sample. This does
 not imply causal streaming equivalence. No study training authorized.
 
 Next: resolve missing recordings and exclusions, native
-reference timing and sampling, seed, folds, validation,
+reference timing, seed, folds, validation,
 native LinearSVC C, batch size, epochs, hypothesis, data version and results root.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
@@ -68,5 +68,7 @@ native_reference() requires explicit local Meta paths and pairs of
 zero-based prompt row and exclusive sample endpoint. Five mapped contexts
 passed a format check. Use only Meta's official training partition:
 each context and prompt must fit a single training interval in the
-adjacent discrete_gestures_corpus.csv. Timing and sampling remain open.
+adjacent discrete_gestures_corpus.csv. Supply one eligible endpoint per
+prompt. Sample up to 25 distinct prompts per gesture per recording
+without replacement using the study seed. Endpoint timing remains open.
 Approve one external results root before use. No real study scores were generated.

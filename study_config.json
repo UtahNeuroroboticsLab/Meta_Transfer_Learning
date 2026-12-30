@@ -152,6 +152,7 @@
           "alignment": "class_conditional_mean_and_sample_sd",
           "reference": "pooled_meta_standardization_per_gesture_targets",
           "reference_split": "train",
+          "max_examples_per_gesture_per_recording": 25,
           "groups": {
             "MAV": 1,
             "MFL": 1,

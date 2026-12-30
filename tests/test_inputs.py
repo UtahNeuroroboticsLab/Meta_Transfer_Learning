@@ -12,6 +12,21 @@ from src.tools.evaluation import Unit
 
 
 class InputTests(unittest.TestCase):
+    def test_reference_cap_per_gesture(self):
+        prompts = pd.DataFrame({"name": ["a"] * 40 + ["b"] * 3})
+        pairs = [(i, i + 1) for i in range(len(prompts))]
+
+        def sample(rows):
+            return list(inputs._sample_prompts(prompts, rows, ["a", "b"], np.random.default_rng(7)))
+
+        chosen = sample(pairs)
+        self.assertEqual(chosen, sample(reversed(pairs)))
+        self.assertEqual(len(chosen), 28)
+        self.assertEqual(len(set(chosen)), 28)
+        self.assertEqual(chosen[-3:], pairs[-3:])
+        with self.assertRaisesRegex(ValueError, "Repeated"):
+            sample(pairs + [(0, 99)])
+
     def test_native_clock_and_order(self):
         names = [r["meta"] for r in inputs.gesture_mapping()][::-1]
         window, _ = inputs.window_settings()
@@ -33,19 +48,19 @@ class InputTests(unittest.TestCase):
             for split in ("val", "test"):
                 manifest.write_text(header + f"native.h5,{split},0,10\n")
                 with self.assertRaisesRegex(ValueError, "training split"):
-                    inputs.native_reference(selection)
+                    inputs.native_reference(selection, seed=7)
             manifest.write_text(header + "native.h5,train,0,0.5\nnative.h5,train,0.5,10\n")
             with self.assertRaisesRegex(ValueError, "boundary"):
-                inputs.native_reference(selection)
+                inputs.native_reference(selection, seed=7)
             manifest.write_text(header + "native.h5,train,0,10\n")
-            x, y = inputs.native_reference(selection)
+            x, y = inputs.native_reference(selection, seed=7)
             np.testing.assert_array_equal(y, np.arange(len(names))[::-1])
             self.assertTrue((x[:, 0] == 3).all())
             data["time"][2:] += 1 / hz
             with h5py.File(path, "a") as f:
                 f["data"][:] = data
             with self.assertRaisesRegex(ValueError, "clock"):
-                inputs.native_reference(selection)
+                inputs.native_reference(selection, seed=7)
 
     def test_session_gate_and_paired_inputs(self):
         parts = {k: [Unit("p", k, 0, 100)] for k in ("train", "validation", "test")}

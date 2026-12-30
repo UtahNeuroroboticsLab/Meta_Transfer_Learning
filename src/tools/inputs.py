@@ -129,11 +129,37 @@ def training_intervals(root):
             for name, rows in corpus[corpus["split"] == split].groupby("dataset")}
 
 
-def native_reference(selection):
+def _sample_prompts(prompts, pairs, mapping, rng):
+    """Cap eligible occurrences independently within each gesture of one file."""
+    limit = neural_settings()["loss"]["max_examples_per_gesture_per_recording"]
+    groups = {name: [] for name in mapping}
+    seen = set()
+    for index, end in pairs:
+        if index in seen or not 0 <= index < len(prompts):
+            raise ValueError("Repeated or invalid prompt row")
+        seen.add(index)
+        name = prompts.iloc[index]["name"]
+        if name not in groups:
+            raise ValueError("Unmapped Meta gesture")
+        groups[name].append((index, end))
+    selected = []
+    for rows in groups.values():
+        rows.sort()
+        if len(rows) > limit:
+            rows = [rows[i] for i in sorted(rng.choice(len(rows), limit, replace=False))]
+        selected.extend(rows)
+    return sorted(selected)
+
+
+def native_reference(selection, *, seed):
     """Explicit trusted Meta paths -> (prompt row, exclusive sample endpoint) pairs.
 
-    Only complete contexts inside a single training interval are eligible.
+    Supply eligible candidates and the study seed. Only complete contexts
+    inside a single training interval are eligible.
     """
+    if seed is None:
+        raise ValueError("Declare the study seed before reference sampling")
+    rng = np.random.default_rng(seed)
     window, _ = window_settings()
     hz = window["sample_rate_hz"]
     width = _samples(window["context_ms"], hz)
@@ -141,8 +167,10 @@ def native_reference(selection):
     mapping = {row["meta"]: i for i, row in enumerate(gesture_mapping())}
     x, y, seen = [], [], set()
     manifests = {}
-    for path, pairs in selection.items():
-        path = path.resolve()
+    files = {path.resolve(): pairs for path, pairs in selection.items()}
+    if len(files) != len(selection):
+        raise ValueError("Repeated Meta recording")
+    for path, pairs in sorted(files.items()):
         if path.parent not in manifests:
             manifests[path.parent] = training_intervals(path.parent)
         intervals = manifests[path.parent].get(path.name)
@@ -153,7 +181,7 @@ def native_reference(selection):
             data = f["data"]
             if data.attrs["task"] != "discrete_gestures":
                 raise ValueError("Wrong native Meta task")
-            for index, end in pairs:
+            for index, end in _sample_prompts(prompts, pairs, mapping, rng):
                 key = path, end
                 if (key in seen or not 0 <= index < len(prompts) or
                         not width <= end <= len(data)):
