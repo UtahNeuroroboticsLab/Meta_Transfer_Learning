@@ -1,9 +1,11 @@
 """Fold-local callbacks for the paired runner. No study data discovery."""
 from functools import partial
+import warnings
 
 import numpy as np
 import torch
-from scipy.optimize import minimize
+from sklearn.svm import LinearSVC
+from sklearn.exceptions import ConvergenceWarning
 
 from .alignment import alignment_features, reference_unit
 from .checkpoint import load_decoder
@@ -30,41 +32,27 @@ def _predict(examples, score):
     return result
 
 
-def _binary_objective(params, x, signs, c):
-    weights = params[:-1]
-    margin = np.maximum(0, 1 - signs * (x @ weights + params[-1]))
-    cost = 0.5 * (weights @ weights) + c * (margin @ margin) / len(x)
-    grad = -2 * c * signs * margin / len(x)
-    return cost, np.r_[weights + x.T @ grad, grad.sum()]
-
-
 def baseline(fit, validation, protocol):
-    """Fixed C, no validation tuning. Intercepts are not penalized."""
+    """One-vs-rest LinearSVC with native C and a regularized intercept."""
     cfg = protocol["methods"]["baseline"]
-    c = cfg["C"]
-    if c is None or not 0 < c < np.inf:
-        raise ValueError("Set a positive SVM C")
-    if (cfg["classifier"], cfg["multiclass"], cfg["penalty"], cfg["loss"],
-            cfg["regularize_intercept"]) != (
-            "linear_svm", "one_vs_rest", "l2", "mean_squared_hinge", False):
-        raise ValueError("Unsupported SVM specification")
+    if cfg["classifier"] != "sklearn.svm.LinearSVC":
+        raise ValueError("Expected sklearn.svm.LinearSVC")
+    if cfg["C"] is None or not 0 < cfg["C"] < np.inf:
+        raise ValueError("Set a positive LinearSVC C")
     contexts, labels = _training_rows(fit, protocol)
     features = partial(svm_features, window=protocol["windowing"], features=cfg["features"])
     rows = features(contexts)
     mean, scale = fit_feature_scaler(rows, cfg["features"])
     x = (rows - mean) / scale
-    models = []
-    for gesture in range(len(protocol["gesture_mapping"])):
-        signs = np.where(labels == gesture, 1., -1.)
-        sol = minimize(_binary_objective, np.zeros(x.shape[1] + 1),
-                       args=(x, signs, c), jac=True, method="L-BFGS-B")
-        if not sol.success:
-            raise RuntimeError(sol.message)
-        models.append(sol.x)
-    params = np.stack(models)
+    options = {k: cfg[k] for k in ("C", "penalty", "loss", "multi_class", "dual",
+                                   "fit_intercept", "intercept_scaling", "tol", "max_iter")}
+    model = LinearSVC(**options, random_state=protocol["seed"])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", ConvergenceWarning)
+        model.fit(x, labels)
 
     def score(batch):
-        return ((features(batch) - mean) / scale) @ params[:, :-1].T + params[:, -1]
+        return model.decision_function((features(batch) - mean) / scale)
 
     return partial(_predict, score=score)
 

@@ -57,7 +57,7 @@ class ProtocolTests(unittest.TestCase):
         from src.tools import study
 
         protocol = dict.fromkeys(study.REQUIRED, True)
-        protocol["methods"] = {"baseline": {"C": None, "regularize_intercept": False}}
+        protocol["methods"] = {"baseline": {"C": None, "dual": False}}
         with patch.object(study, "_read_config", return_value={"protocol": protocol}):
             with self.assertRaisesRegex(ValueError, r"methods\.baseline\.C$"):
                 study.load_protocol()

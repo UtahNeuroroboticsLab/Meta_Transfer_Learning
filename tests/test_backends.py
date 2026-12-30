@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
-from scipy.optimize import check_grad
+from sklearn.svm import LinearSVC
+from sklearn.preprocessing import StandardScaler
 from torch import nn
 
 from src.tools import backends
@@ -48,13 +49,28 @@ class BackendTests(unittest.TestCase):
         f.sum().backward()
         self.assertTrue(torch.isfinite(x.grad).all())
 
-    def test_svm_gradient(self):
-        x = np.array([[1., 2.], [-1., 3.], [0., -1.]])
-        args = (x, np.array([1., -1., -1.]), 2.)
-        err = check_grad(lambda p: backends._binary_objective(p, *args)[0],
-                         lambda p: backends._binary_objective(p, *args)[1],
-                         np.array([.2, .1, -.1]))
-        self.assertLess(err, 1e-5)
+    def test_linear_svc_matches_library(self):
+        protocol = _read_config()["protocol"]
+        protocol["seed"] = 7
+        cfg = protocol["methods"]["baseline"]
+        rng = np.random.default_rng(7)
+        x = rng.normal(size=(20, 14, 2000))
+        y = np.arange(20) % 5
+        with self.assertRaisesRegex(ValueError, "positive"):
+            cfg["C"] = None
+            backends.baseline((x, y), None, protocol)
+        cfg["C"] = 0.2
+        predict = backends.baseline((x, y), None, protocol)
+        test = rng.normal(size=(3, 14, 2000))
+        def rows(batch):
+            return backends.svm_features(batch, protocol["windowing"], cfg["features"])
+
+        scaler = StandardScaler().fit(rows(x))
+        model = LinearSVC(C=0.2, dual=False, random_state=7)
+        model.fit(scaler.transform(rows(x)), y)
+        expected = model.decision_function(scaler.transform(rows(test)))
+        actual = predict({"trial": dict(enumerate(test))})["trial"]
+        np.testing.assert_allclose(np.stack(list(actual.values())), expected, atol=1e-8)
 
     def test_synthetic_callbacks(self):
         protocol = _read_config()["protocol"]

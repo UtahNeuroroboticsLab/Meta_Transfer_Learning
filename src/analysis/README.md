@@ -37,8 +37,10 @@ designs, one target per fold. These are sampled holdouts, not exhaustive
 cross-validation. Freeze assignments before inspecting scores. Report each
 method's unweighted mean and sample SD across folds, not a pooled accuracy.
 
-The linear SVM minimizes half the squared weight norm plus C times mean
-squared hinge loss per one-vs-rest classifier. Do not regularize the intercept.
+The sole baseline is scikit-learn LinearSVC (LIBLINEAR, primal, one-vs-rest,
+L2 penalty, squared hinge). Pass C directly to LinearSVC: it weights the
+sum of losses, not the previous mean. The synthetic intercept feature has
+scale 1 and its coefficient is regularized. Nonconvergence stops the run.
 The neural method updates only the adapter; Meta stays frozen. Its loss is:
 
     cross_entropy + weight_per_group * sum_groups(mean_error + sd_error)

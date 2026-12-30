@@ -121,11 +121,15 @@
     "seed": null,
     "methods": {
       "baseline": {
-        "classifier": "linear_svm",
-        "multiclass": "one_vs_rest",
+        "classifier": "sklearn.svm.LinearSVC",
+        "multi_class": "ovr",
         "penalty": "l2",
-        "loss": "mean_squared_hinge",
-        "regularize_intercept": false,
+        "loss": "squared_hinge",
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1.0,
+        "tol": 0.0001,
+        "max_iter": 1000,
         "features": {
           "chunk_ms": 250,
           "order": [

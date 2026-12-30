@@ -5,7 +5,7 @@ Experimental branch only: evaluate GoodChannels timing before any merge. No trai
 The active registry contains six distinct participants across six datasets (39 sessions). See study_config.json for IDs and AGENTS.md for the three standard comparisons. Do not infer identities for future datasets.
 
 Development plan: three folds per experiment, with the same three distinct
-eligible targets sampled once using a fixed seed. Compare the linear SVM
+eligible targets sampled once using a fixed seed. Compare scikit-learn LinearSVC
 with the mean + SD adapter and frozen Meta decoder. Report paired fold
 accuracies and their mean and sample SD. See study_config.json.
 
@@ -40,7 +40,7 @@ not imply causal streaming equivalence. No study training authorized.
 
 Next: confirm eligible recordings, split-safe data preparation, native
 reference selection, E02 unit and odd-count rule, seed, folds, validation,
-SVM C, batch size, epochs, hypothesis, data version and results root.
+native LinearSVC C, batch size, epochs, hypothesis, data version and results root.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
 the clone. Synthetic alignment, Python input checks and notebook execution

@@ -73,6 +73,8 @@ def plot_report(report):
             ax.plot([row["fold"]] * 2, [row[m] for m in METHODS], color="0.8", zorder=1)
         for (key, label), color, marker, shift in zip(
                 METHODS.items(), ("#006764", "#b74b12"), ("o", "s"), (-.08, .08)):
+            if key == "baseline_accuracy":
+                label = report.get("baseline_name", label)
             ax.scatter([r["fold"] for r in group], [r[key] for r in group],
                        color=color, marker=marker, label=label, zorder=2)
             stats = summary[design][key]

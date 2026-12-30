@@ -1,4 +1,4 @@
-"""Shared post-split EMG contexts and the matched linear SVM representation."""
+"""Shared post-split EMG contexts and the matched LinearSVC representation."""
 import numpy as np
 
 

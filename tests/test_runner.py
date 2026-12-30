@@ -100,7 +100,9 @@ class RunnerTests(unittest.TestCase):
         with patch("src.tools.backends.load_decoder", side_effect=fresh_decoder) as loader:
             path = run.run_paired("paired", self.units, prepare, checkpoint=None,
                                   reference=reference, device="cpu")
-        rows = json.loads(path.read_text())["folds"]
+        report = json.loads(path.read_text())
+        self.assertEqual(report["baseline_name"], "LinearSVC")
+        rows = report["folds"]
         self.assertEqual(loader.call_count, 9)
         self.assertEqual([row["n"] for row in rows], [4]*3 + [2]*3 + [1]*3)
 

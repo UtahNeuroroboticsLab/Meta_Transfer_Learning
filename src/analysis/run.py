@@ -49,10 +49,10 @@ def run_paired(name, units, prepare, *, checkpoint, reference, device):
     from src.tools import backends
 
     adapter = partial(backends.neural, checkpoint=checkpoint, reference=reference, device=device)
-    return run(name, units, prepare, adapter, backends.baseline)
+    return run(name, units, prepare, adapter, backends.baseline, baseline_name="LinearSVC")
 
 
-def run(name, units, prepare, neural, baseline):
+def run(name, units, prepare, neural, baseline, *, baseline_name="Linear SVM"):
     """Prepare once per fold. Model callbacks receive no test truth."""
     protocol = load_protocol()
     if (protocol["metrics"]["unit"] != "trial" or
@@ -84,7 +84,7 @@ def run(name, units, prepare, neural, baseline):
                      "split_ids": {k: fold[k] for k in parts}, **scores})
     count = protocol["splits"]["folds_per_experiment"]
     return save_report(name, {
-        "schema_version": 1, "commit": revision, "config_sha256": digest,
+        "schema_version": 1, "baseline_name": baseline_name, "commit": revision, "config_sha256": digest,
         "data_version": protocol["data_version"], "seed": protocol["seed"],
         "exclusions": protocol["exclusions"], "unit": protocol["metrics"]["unit"],
         "folds_per_experiment": count, "folds": rows, "summary": summarize(rows, count),
