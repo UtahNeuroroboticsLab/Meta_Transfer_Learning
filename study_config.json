@@ -114,7 +114,7 @@
       "E02": "half_target",
       "E03": "within_participant_one_held_session",
       "half_split_unit": "session",
-      "odd_extra": null,
+      "odd_extra": "development",
       "validation": null,
       "assignments": null
     },
