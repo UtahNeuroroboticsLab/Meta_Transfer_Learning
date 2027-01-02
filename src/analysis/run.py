@@ -5,6 +5,7 @@ import json
 import subprocess
 
 from src.tools.evaluation import paired_accuracy, peak_predictions, validate_fold
+from src.tools.folds import aliases, generate_assignments
 from src.tools.results import DESIGNS, plot_report, report_path, save_report, summarize
 from src.tools.study import CONFIG, load_protocol
 
@@ -24,10 +25,11 @@ def checked_plan(protocol, units):
     for u in units.values():
         if owners.get(u.recording) != u.participant:
             raise ValueError("Unknown recording or wrong owner")
-    if splits["half_split_unit"] not in ("session", "trial"):
-        raise ValueError("Unrecognized half-split unit")
-    if splits["half_split_unit"] == "session" and len({u.recording for u in units.values()}) != len(units):
-        raise ValueError("Expected one unit per session")
+    if assignments != generate_assignments(protocol, (u.recording for u in units.values())):
+        raise ValueError("Declared folds differ from seeded plan or session inventory")
+    people, codes = aliases(protocol)
+    participants = {alias: person for person, alias in people.items()}
+    by_code = {codes[u.recording]: u for u in units.values()}
     plan = []
     targets = None
     for design in DESIGNS:
@@ -38,8 +40,8 @@ def checked_plan(protocol, units):
             raise ValueError("Expected the same distinct targets in the same order")
         targets = current
         for number, fold in enumerate(folds, 1):
-            parts = {k: tuple(units[i] for i in fold[k]) for k in ("train", "validation", "test")}
-            validate_fold(design, fold["target"], units.values(), **parts,
+            parts = {k: tuple(by_code[i] for i in fold[k]) for k in ("train", "validation", "test")}
+            validate_fold(design, participants[fold["target"]], units.values(), **parts,
                           odd_extra=splits["odd_extra"])
             plan.append((design, number, fold, parts))
     return plan

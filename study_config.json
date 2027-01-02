@@ -117,11 +117,76 @@
       "odd_extra": "development",
       "validation": {
         "source": "training_portion",
-        "selection": null
+        "selection": {
+          "E01": "one_other_participant",
+          "E02": "one_target_development_session",
+          "E03": "one_other_target_session"
+        }
       },
-      "assignments": null
+      "assignments": {
+        "E01": [
+          {
+            "target": "P04",
+            "train": ["P01S01", "P01S02", "P01S03", "P01S04", "P01S05", "P01S06", "P02S03", "P02S04", "P02S05", "P02S06", "P02S07", "P02S08", "P05S01", "P05S02", "P05S03", "P05S04", "P05S05", "P05S06", "P06S01", "P06S02", "P06S03", "P06S04", "P06S05", "P06S06", "P06S07"],
+            "validation": ["P03S01", "P03S02", "P03S03", "P03S04", "P03S05", "P03S06"],
+            "test": ["P04S01", "P04S02", "P04S03", "P04S04", "P04S05", "P04S06"]
+          },
+          {
+            "target": "P06",
+            "train": ["P01S01", "P01S02", "P01S03", "P01S04", "P01S05", "P01S06", "P02S03", "P02S04", "P02S05", "P02S06", "P02S07", "P02S08", "P03S01", "P03S02", "P03S03", "P03S04", "P03S05", "P03S06", "P04S01", "P04S02", "P04S03", "P04S04", "P04S05", "P04S06"],
+            "validation": ["P05S01", "P05S02", "P05S03", "P05S04", "P05S05", "P05S06"],
+            "test": ["P06S01", "P06S02", "P06S03", "P06S04", "P06S05", "P06S06", "P06S07"]
+          },
+          {
+            "target": "P01",
+            "train": ["P03S01", "P03S02", "P03S03", "P03S04", "P03S05", "P03S06", "P04S01", "P04S02", "P04S03", "P04S04", "P04S05", "P04S06", "P05S01", "P05S02", "P05S03", "P05S04", "P05S05", "P05S06", "P06S01", "P06S02", "P06S03", "P06S04", "P06S05", "P06S06", "P06S07"],
+            "validation": ["P02S03", "P02S04", "P02S05", "P02S06", "P02S07", "P02S08"],
+            "test": ["P01S01", "P01S02", "P01S03", "P01S04", "P01S05", "P01S06"]
+          }
+        ],
+        "E02": [
+          {
+            "target": "P04",
+            "train": ["P01S01", "P01S02", "P01S03", "P01S04", "P01S05", "P01S06", "P02S03", "P02S04", "P02S05", "P02S06", "P02S07", "P02S08", "P03S01", "P03S02", "P03S03", "P03S04", "P03S05", "P03S06", "P04S01", "P04S03", "P05S01", "P05S02", "P05S03", "P05S04", "P05S05", "P05S06", "P06S01", "P06S02", "P06S03", "P06S04", "P06S05", "P06S06", "P06S07"],
+            "validation": ["P04S02"],
+            "test": ["P04S04", "P04S05", "P04S06"]
+          },
+          {
+            "target": "P06",
+            "train": ["P01S01", "P01S02", "P01S03", "P01S04", "P01S05", "P01S06", "P02S03", "P02S04", "P02S05", "P02S06", "P02S07", "P02S08", "P03S01", "P03S02", "P03S03", "P03S04", "P03S05", "P03S06", "P04S01", "P04S02", "P04S03", "P04S04", "P04S05", "P04S06", "P05S01", "P05S02", "P05S03", "P05S04", "P05S05", "P05S06", "P06S04", "P06S05", "P06S06"],
+            "validation": ["P06S01"],
+            "test": ["P06S02", "P06S03", "P06S07"]
+          },
+          {
+            "target": "P01",
+            "train": ["P01S01", "P01S02", "P02S03", "P02S04", "P02S05", "P02S06", "P02S07", "P02S08", "P03S01", "P03S02", "P03S03", "P03S04", "P03S05", "P03S06", "P04S01", "P04S02", "P04S03", "P04S04", "P04S05", "P04S06", "P05S01", "P05S02", "P05S03", "P05S04", "P05S05", "P05S06", "P06S01", "P06S02", "P06S03", "P06S04", "P06S05", "P06S06", "P06S07"],
+            "validation": ["P01S05"],
+            "test": ["P01S03", "P01S04", "P01S06"]
+          }
+        ],
+        "E03": [
+          {
+            "target": "P04",
+            "train": ["P04S01", "P04S03", "P04S04", "P04S06"],
+            "validation": ["P04S02"],
+            "test": ["P04S05"]
+          },
+          {
+            "target": "P06",
+            "train": ["P06S02", "P06S04", "P06S05", "P06S06", "P06S07"],
+            "validation": ["P06S01"],
+            "test": ["P06S03"]
+          },
+          {
+            "target": "P01",
+            "train": ["P01S01", "P01S02", "P01S05", "P01S06"],
+            "validation": ["P01S03"],
+            "test": ["P01S04"]
+          }
+        ]
+      }
     },
-    "seed": null,
+    "seed": 0,
     "methods": {
       "baseline": {
         "classifier": "sklearn.svm.LinearSVC",

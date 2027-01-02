@@ -38,36 +38,36 @@ feature variant matched on synthetic data. Phase-align the decoder after
 the adapter so its last kernel ends at the final input sample. This does
 not imply causal streaming equivalence. No study training authorized.
 
-Next: resolve missing recordings and exclusions, native
-reference timing, seed, folds, validation selection,
+Next: finalize exclusion reporting and native reference timing,
 native LinearSVC C, batch size, epochs, hypothesis, data version and results root.
 
 Reserve the complete test set first, then split the training portion into
 fit and validation. E01 excludes the target from both. E02 preserves the
 entire target test half. E03 preserves the full held-out session. The
-validation size and selection rule remain open; no training authorized.
+seed is 0. Validate on one entire other participant in E01, one target
+development session in E02, and one other target session in E03.
+No training authorized.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
 the clone. Synthetic alignment, Python input checks and notebook execution
 passed; synthetic trial fields matched the historical builder. This does not
-validate real recordings. Use the shared registry for eligibility; resolve
-remaining missing aligned inputs before training.
+validate real recordings. Use the shared registry for eligibility.
 
-Shared fold and paired-score checks pass synthetic tests. They do not assign
-folds, decide eligibility, or approve model preprocessing. The shared runner, local JSON
+Shared fold and paired-score checks pass synthetic tests. The shared runner, local JSON
 report and plot, and pinned Python environment are in place. A synthetic
 nine-fold test exercised paired scoring, report readback and plotting.
 For trusted local files only (pickle metadata), use session_inventory()
 in src/tools/inputs.py to check complete recordings and exact duplicate
 signals. The local audit found missing pairs and no exact duplicates.
-Missing recordings are not automatically excluded.
+The nine folds use the 37 available recordings. P02S01 and P02S02 are
+unavailable, not deleted. A changed inventory requires review before use.
 E02 splits by whole session, assigning any extra session to development,
 and still scores individual trials. A future
 learning curve would vary target training sessions against fixed test
 sessions; its increments and compute budget remain undecided.
 Use prepare_sessions as the run_paired callback. It ignores saved splits and reads NS5 separately
 per recording. One session passed both window paths. Trial splits are
-not supported by this callback. No real folds have been assigned.
+not supported by this callback. The shared target order is P04, P06, P01.
 
 native_reference() requires explicit local Meta paths and pairs of
 zero-based prompt row and exclusive sample endpoint. Five mapped contexts

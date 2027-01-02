@@ -12,12 +12,17 @@ Use one runner with shared [tools](../tools/), not three copies. For each fold, 
 2. Use the predeclared folds, not the train/test fields in older tensors.
    Each [Unit](../tools/evaluation.py) represents one independent pre-window
    unit with a canonical recording key and half-open raw sample interval.
-   For session splits supply one unit per session; for trial splits supply
-   one per source trial. Do not mix granularities in a fold.
+   Supply one unit per session. [Fold generation](../tools/folds.py) assigns
+   P/S codes by sorted participant and recording keys in the full registry,
+   before removing unavailable sessions. The runner checks the saved plan
+   against the seed and inventory; it never redraws assignments for a run.
 3. Call validate_fold before any windowing. Development means fit plus
    validation. E01 holds out the target completely; E02 divides target units
    between development and test; E03 restricts the pool to the target and
-   holds out one entire session. Odd E02 counts require an explicit decision.
+   holds out one entire session. Odd E02 counts favor development.
+   Validation uses one whole non-target participant in E01 and one target
+   development session in E02/E03. Never transfer validation choices across
+   folds or designs where these data may be test data.
 4. Fit transforms on fit data only, then apply them separately to each
    partition. Keep windows, filtering context and padding inside the split.
    Apply the same eligible example IDs and labels to both methods.

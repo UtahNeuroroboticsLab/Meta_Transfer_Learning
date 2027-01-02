@@ -12,7 +12,8 @@ from matplotlib import pyplot as plt
 from src.analysis import run
 from src.tools.evaluation import Unit, peak_predictions
 from src.tools.results import plot_report, report_path, save_report
-from src.tools.study import CONFIG
+from src.tools.study import CONFIG, _read_config
+from src.tools.folds import generate_assignments
 
 
 class RunnerTests(unittest.TestCase):
@@ -23,25 +24,59 @@ class RunnerTests(unittest.TestCase):
         registry = {p: {"participant_id": p, "session_ids": list("1234")} for p in "ABC"}
         self.units = {f"{p}_{s}": Unit(p, f"{p}_{s}", 0, 100)
                       for p in registry for s in registry[p]["session_ids"]}
-        assignments = {k: [] for k in ("E01", "E02", "E03")}
-        for p in registry:
-            own = [i for i in self.units if i.startswith(p)]
-            others = [i for i in self.units if i not in own]
-            for key, dev, test in (("E01", others, own), ("E02", others + own[:2], own[2:]),
-                                   ("E03", own[:-1], own[-1:])):
-                assignments[key].append(dict(target=p, train=dev[1:], validation=dev[:1], test=test))
         self.protocol = dict(recording_to_participant=registry, seed=7, data_version="synthetic",
                              gesture_mapping=["a", "b"], exclusions=[],
                              metrics=dict(unit="trial", within_trial="peak_score", aggregation="unweighted_fold_mean_and_sample_sd"),
-                             splits=dict(folds_per_experiment=3, half_split_unit="session",
-                                         validation={"source": "training_portion"},
-                                         assignments=assignments, odd_extra="test"))
+                             splits=_read_config()["protocol"]["splits"])
+        self.protocol["splits"]["assignments"] = generate_assignments(self.protocol, self.units)
         self.enterContext(patch.object(run, "load_protocol", return_value=self.protocol))
         self.enterContext(patch.object(run.subprocess, "check_output", side_effect=[b"", "synthetic"]))
 
     def test_no_validation_from_test(self):
         self.protocol["splits"]["validation"]["source"] = "test"
         with self.assertRaisesRegex(ValueError, "training portion"):
+            run.checked_plan(self.protocol, self.units)
+
+    def test_saved_session_plan(self):
+        from src.tools.folds import aliases
+        protocol = _read_config()["protocol"]
+        owners, codes = aliases(protocol)
+        units = {f"{d}_{s}": Unit(entry["participant_id"], f"{d}_{s}", 0, 100)
+                 for d, entry in protocol["recording_to_participant"].items()
+                 for s in entry["session_ids"] if codes[f"{d}_{s}"] not in {"P02S01", "P02S02"}}
+        plan = run.checked_plan(protocol, units)
+        self.assertEqual(len(units), 37)
+        self.assertEqual([fold["target"] for _, _, fold, _ in plan], ["P04", "P06", "P01"]*3)
+        for design, _, fold, parts in plan:
+            target = fold["target"]
+            own = {u for u in units.values() if owners[u.participant] == target}
+            val = set(parts["validation"])
+            test = set(parts["test"])
+            if design == "E01":
+                self.assertEqual(test, own)
+                self.assertEqual(len({u.participant for u in val}), 1)
+            else:
+                self.assertTrue(val < own)
+                self.assertEqual(len(val), 1)
+                self.assertEqual(len(test), len(own)//2 if design == "E02" else 1)
+
+    def test_validation_membership_and_reproducibility(self):
+        self.assertEqual(generate_assignments(self.protocol, reversed(self.units)),
+                         self.protocol["splits"]["assignments"])
+        for design, _, fold, parts in run.checked_plan(self.protocol, self.units):
+            fit, val, test = (set(parts[k]) for k in ("train", "validation", "test"))
+            self.assertFalse(fit & val or val & test or fit & test)
+            target = next(iter(test)).participant
+            if design == "E01":
+                owner = next(iter(val)).participant
+                self.assertNotEqual(owner, target)
+                self.assertEqual(val, {u for u in self.units.values() if u.participant == owner})
+            else:
+                self.assertEqual(len(val), 1)
+                self.assertEqual(next(iter(val)).participant, target)
+            self.assertNotIn("_", fold["target"])
+        self.units.pop("A_1")
+        with self.assertRaises(ValueError):
             run.checked_plan(self.protocol, self.units)
 
     def test_peak_checks(self):
