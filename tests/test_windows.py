@@ -12,13 +12,11 @@ class WindowTests(unittest.TestCase):
 
     def test_continuous_grid_and_supervision(self):
         signal = np.zeros((32007, 14), dtype=np.float32)
-        first, second, tail = continuous_blocks(signal, self.window, partition_start=100)
+        first, second = continuous_blocks(signal, self.window, partition_start=100)
         self.assertEqual(first[0].shape, (14, 16000))
         np.testing.assert_array_equal(first[1], np.arange(120, 16100, 10))
         self.assertEqual(len(first[1]), 1598)
         self.assertEqual(second[1][0], 16120)
-        self.assertEqual(tail[0].shape, (14, 7))
-        self.assertFalse(tail[1].size)
         mask = np.ones(1598, dtype=bool)
         mask[0] = False
         pulses = [(200, 280, 2), (16080, 16160, 4)]
@@ -31,6 +29,19 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(z[4].sum(), 4)
         with self.assertRaises(ValueError):
             continuous_targets(first[1], pulses, mask[:-1], 5)
+
+    def test_unpadded_continuous_tails(self):
+        signal = np.arange(166000, dtype=np.float32)[:, None]
+        blocks = list(continuous_blocks(signal, self.window, partition_start=0))
+        self.assertEqual(len(blocks), 11)
+        tail, grid = blocks[-1]
+        np.testing.assert_array_equal(tail.T, signal[160000:])
+        np.testing.assert_array_equal(grid, np.arange(160020, 166000, 10))
+        for length, count in [(16000, 1), (16020, 1), (16021, 2), (20, 0), (21, 1)]:
+            blocks = list(continuous_blocks(signal[:length], self.window, partition_start=0))
+            self.assertEqual(len(blocks), count)
+            if length in (21, 16021):
+                np.testing.assert_array_equal(blocks[-1][1], [length - 1])
 
     def test_grid_padding_and_label_gap(self):
         signal = np.arange(1200, dtype=np.float32)[:, None]

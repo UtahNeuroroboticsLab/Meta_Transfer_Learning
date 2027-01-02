@@ -103,7 +103,7 @@
         "detection_thresholds": null,
         "event_matching": null,
         "uncertain_intervals": "mask_full_trial",
-        "tail_policy": null
+        "tail_policy": "keep_unpadded_if_decodable"
       },
       "sample_rate_hz": 2000,
       "context_ms": 1000,

@@ -96,6 +96,8 @@ def continuous_session(unit, window):
             raise ValueError("Expected a complete session")
     signal, origin = model_partition(path, unit.start, unit.stop)
     blocks = list(continuous_blocks(signal, window, partition_start=origin))
+    if not blocks:
+        raise ValueError("Session too short for a single decoder output")
     grid = np.concatenate([indices for _, indices in blocks])
     valid = np.zeros(len(grid), dtype=bool)
     pulses = []

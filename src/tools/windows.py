@@ -11,10 +11,12 @@ def _samples(ms, hz):
 
 def continuous_blocks(signal, settings, *, partition_start):
     """One contiguous partition, no event information. Return absolute sample
-    indices (inclusive) for Meta's unshifted outputs. Expose short tails rather
-    than silently dropping or padding them; an empty grid means no valid output.
+    indices (inclusive) for Meta's unshifted outputs. Keep the final block
+    unpadded if it can produce at least one decoder output.
     """
     cfg = settings["continuous"]
+    if cfg["tail_policy"] != "keep_unpadded_if_decodable":
+        raise ValueError("Unsupported continuous tail policy")
     hz = settings["sample_rate_hz"]
     size = _samples(cfg["sequence_ms"], hz)
     stride = _samples(settings["stride_ms"], hz)
@@ -24,7 +26,7 @@ def continuous_blocks(signal, settings, *, partition_start):
             or not isinstance(partition_start, (int, np.integer)) or partition_start < 0
             or not 0 < kernel <= size or size % stride):
         raise ValueError("Invalid continuous partition or decoder grid")
-    for start in range(0, len(signal), size):
+    for start in range(0, len(signal) - kernel + 1, size):
         block = signal[start:start + size]
         indices = partition_start + start + np.arange(kernel - 1, len(block), stride)
         yield block.T, indices

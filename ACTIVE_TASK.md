@@ -15,7 +15,11 @@ Mask the full trial for missing or clipped onset or no pulse on the
 continuous grid. Unannotated gaps are not verified background. Synthetic
 checks cover cross-block masking; prior trial counts are not new counts.
 
-Next: resolve tails and boundary events. Adapt the
+Keep shorter final blocks at their actual length, without padding, when
+at least one decoder kernel fits. Synthetic tests cover 83 seconds and
+the 20/21-sample cutoff. Downstream models must honor the same grid.
+
+Next: resolve boundary events. Adapt the
 frozen decoder path to unshifted sequence BCE, keep alignment weights
 unchanged and implement matched LinearSVC histories. Review temporal
 padding and normalization for future context before comparing methods.
