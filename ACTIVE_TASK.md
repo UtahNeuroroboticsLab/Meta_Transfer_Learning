@@ -24,10 +24,18 @@ the separate session event map for evaluation, one key per source trial.
 A synthetic 7.980–8.020 s pulse gave four and two positive timestamps
 across the decoder restart but only one reference event.
 
-Next: adapt the
-frozen decoder path to unshifted sequence BCE, keep alignment weights
-unchanged and implement matched LinearSVC histories. Review temporal
-padding and normalization for future context before comparing methods.
+fit_continuous_pair accepts fit blocks only. It returns neural sigmoid
+scores and independent LinearSVC margins at all shared timestamps.
+Masked BCE includes background. Only positive endpoints with a full
+one-second history in the block contribute alignment (0.1 per group).
+Adapter convolutions use left padding and group normalization runs per
+sample. LinearSVC uses trailing one-second features with partial chunks
+at startup (empty statistics are zero); the LSTM can retain earlier
+block history. Both reset at block boundaries. Offline preprocessing
+is still noncausal. Synthetic paired tests and a released-checkpoint
+forward check passed, not a participant performance evaluation.
+
+Next: connect continuous scoring and reporting to the shared runner.
 Set detection thresholds on validation only. Retain paired trial accuracy
 and separately measure misses and false activations during continuous
 evaluation; agree on matching and denominators first. Meta CLER alone

@@ -10,20 +10,31 @@ def _pointwise(inputs, outputs, *, bias):
     return weight_norm(nn.Conv1d(inputs, outputs, 1, bias=bias))
 
 
+class PointwiseGroupNorm(nn.GroupNorm):
+    """Normalize channel groups independently at each sample, never over time."""
+    def forward(self, x):
+        b, c, t = x.shape
+        return super().forward(x.transpose(1, 2).reshape(b*t, c)).reshape(b, t, c).transpose(1, 2)
+
+
 class TemporalLayer(nn.Module):
     def __init__(self, cfg, dilation):
         super().__init__()
         n, k = cfg["hidden_channels"], cfg["kernel_size"]
         if k % 2 != 1:
             raise ValueError("Expected an odd temporal kernel")
+        causal = cfg["continuous"]
+        self.left = dilation * (k - 1) if causal else 0
         self.depthwise = weight_norm(nn.Conv1d(
-            n, n, k, dilation=dilation, padding=dilation * (k - 1) // 2,
+            n, n, k, dilation=dilation, padding=0 if causal else dilation * (k - 1) // 2,
             groups=n, bias=False))
         self.pointwise = _pointwise(n, n, bias=False)
-        self.norm = nn.GroupNorm(cfg["norm_groups"], n)
+        self.norm = (PointwiseGroupNorm if causal else nn.GroupNorm)(cfg["norm_groups"], n)
         self.activation = nn.SiLU()
 
     def forward(self, x):
+        if self.left:
+            x = nn.functional.pad(x, (self.left, 0))
         return self.activation(self.norm(self.pointwise(self.depthwise(x))))
 
 
@@ -39,9 +50,10 @@ class ResidualBlock(nn.Module):
 
 
 class Adapter(nn.Module):
-    def __init__(self):
+    def __init__(self, *, continuous=False):
         super().__init__()
         cfg = neural_settings()["adapter_architecture"]
+        cfg["continuous"] = self.continuous = continuous
         signal = model_signal_settings()
         self.channels = len(signal["retained_channels"])
         self.samples, remainder = divmod(signal["context_ms"] * signal["sample_rate_hz"], 1000)
@@ -50,14 +62,15 @@ class Adapter(nn.Module):
         n = cfg["hidden_channels"]
         self.input_projection = nn.Sequential(
             _pointwise(self.channels, n, bias=False),
-            nn.GroupNorm(cfg["norm_groups"], n), nn.SiLU())
+            (PointwiseGroupNorm if continuous else nn.GroupNorm)(cfg["norm_groups"], n), nn.SiLU())
         self.temporal_stack = nn.Sequential(
             *(ResidualBlock(cfg, d) for d in cfg["dilations"]))
         self.output_projection = _pointwise(n, cfg["output_channels"], bias=True)
         self.output_gain = nn.Parameter(torch.tensor(cfg["initial_output_gain"]))
 
     def forward(self, x):
-        if x.ndim != 3 or x.shape[1:] != (self.channels, self.samples):
+        if x.ndim != 3 or x.shape[1] != self.channels or (
+                not self.continuous and x.shape[2] != self.samples):
             raise ValueError("Expected batch x retained channels x context samples")
         return self.output_gain * self.output_projection(
             self.temporal_stack(self.input_projection(x)))
@@ -65,9 +78,9 @@ class Adapter(nn.Module):
 
 class FrozenMetaWithAdapter(nn.Module):
     """Supply Meta's raw network, which already applies Reinhard compression."""
-    def __init__(self, decoder):
+    def __init__(self, decoder, *, continuous=False):
         super().__init__()
-        self.adapter = Adapter()
+        self.adapter = Adapter(continuous=continuous)
         self.meta_model = decoder.requires_grad_(False).eval()
         self.register_buffer("outputs", torch.tensor(meta_output_ids()), persistent=False)
 
@@ -85,7 +98,7 @@ class FrozenMetaWithAdapter(nn.Module):
         kernel = self.meta_model.left_context + 1
         if adapted.shape[-1] < kernel or stride < 1:
             raise ValueError("Invalid decoder timing")
-        phase = (adapted.shape[-1] - kernel) % stride
+        phase = 0 if self.adapter.continuous else (adapted.shape[-1] - kernel) % stride
         logits = self.meta_model(adapted[..., phase:])
         return logits.index_select(1, self.outputs), adapted
 
@@ -133,7 +146,10 @@ class AlignmentLoss(nn.Module):
         self._check(features, labels)
         if logits.shape != (len(labels), self.classes):
             raise ValueError("Expected one mapped logit vector per example")
-        task = nn.functional.cross_entropy(logits, labels)
+        return nn.functional.cross_entropy(logits, labels) + self.penalty(features, labels)
+
+    def penalty(self, features, labels):
+        self._check(features, labels)
         normalized = (features - self.center) / self.scale
         errors = []
         for gesture in range(self.classes):
@@ -142,6 +158,6 @@ class AlignmentLoss(nn.Module):
                 errors.append((rows.mean(0) - self.means[gesture]).square()
                               + (self._sd(rows) - self.sds[gesture]).square())
         if not errors:
-            return task
+            return features.new_zeros(())
         coordinates = torch.stack(errors).mean(0)
-        return task + self.weight * sum(group.mean() for group in coordinates.split(self.widths))
+        return self.weight * sum(group.mean() for group in coordinates.split(self.widths))
