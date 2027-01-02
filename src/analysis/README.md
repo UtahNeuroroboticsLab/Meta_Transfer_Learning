@@ -165,8 +165,8 @@ The SVM features are distinct from the neural alignment loss features.
   batch x channels x samples. The caller supplies split-safe preparation.
   AdamW uses fixed epochs and the SVM fixed C. Neither tunes on validation;
   keep validation separate. No study loader or CLI fitting command is enabled.
-- Set UTAH_RESULTS_ROOT locally to one existing absolute directory outside
-  the checkout once approved. run(name, units, prepare, neural, baseline)
+- Use the user-level UTAH_RESULTS_ROOT pointing to one existing absolute
+  directory outside the checkout. run(name, units, prepare, neural, baseline)
   requires a clean Git revision and writes one exclusive-create JSON report
   per run ID, never a new experiment directory. Do not commit local reports.
   The report includes code/config provenance, data version, seed, exclusions,

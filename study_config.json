@@ -2,7 +2,7 @@
   "schema_version": 1,
   "study": "Utah to Meta EMG transfer",
   "protocol": {
-    "hypothesis": null,
+    "hypothesis": "The Utah adapter with the frozen pretrained Meta decoder will achieve higher mean trial accuracy than LinearSVC on unseen participants (E01). Compare the same paired accuracy difference separately for partially seen (E02) and within-participant (E03) folds.",
     "data_version": null,
     "recording_to_participant": {
       "20261012-122224": {
@@ -210,7 +210,7 @@
           "standardization": "fit_partition_population_zscore",
           "sd_floor": 1e-08
         },
-        "C": null
+        "C": 1.0
       },
       "neural": {
         "trainable": "adapter",
@@ -260,8 +260,8 @@
           "optimizer": "AdamW",
           "learning_rate": 0.001,
           "weight_decay": 0.001,
-          "batch_size": null,
-          "epochs": null
+          "batch_size": 32,
+          "epochs": 10
         }
       }
     },

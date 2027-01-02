@@ -38,8 +38,10 @@ feature variant matched on synthetic data. Phase-align the decoder after
 the adapter so its last kernel ends at the final input sample. This does
 not imply causal streaming equivalence. No study training authorized.
 
-Next: finalize exclusion reporting and native reference timing,
-native LinearSVC C, batch size, epochs, hypothesis, data version and results root.
+Open: exclusion reporting and data version. Defer native reference timing
+pending mentor feedback on continuous decoding. No training authorized.
+The config declares the unseen-participant hypothesis and fixed, untuned
+model settings. Compare paired trial accuracies separately in each design.
 
 Reserve the complete test set first, then split the training portion into
 fit and validation. E01 excludes the target from both. E02 preserves the
@@ -76,4 +78,4 @@ each context and prompt must fit a single training interval in the
 adjacent discrete_gestures_corpus.csv. Supply one eligible endpoint per
 prompt. Sample up to 25 distinct prompts per gesture per recording
 without replacement using the study seed. Endpoint timing remains open.
-Approve one external results root before use. No real study scores were generated.
+Use the single external UTAH_RESULTS_ROOT for reports. No real study scores were generated.
