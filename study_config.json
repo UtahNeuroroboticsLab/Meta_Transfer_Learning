@@ -115,7 +115,10 @@
       "E03": "within_participant_one_held_session",
       "half_split_unit": "session",
       "odd_extra": "development",
-      "validation": null,
+      "validation": {
+        "source": "training_portion",
+        "selection": null
+      },
       "assignments": null
     },
     "seed": null,

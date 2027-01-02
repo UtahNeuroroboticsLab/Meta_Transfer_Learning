@@ -39,8 +39,13 @@ the adapter so its last kernel ends at the final input sample. This does
 not imply causal streaming equivalence. No study training authorized.
 
 Next: resolve missing recordings and exclusions, native
-reference timing, seed, folds, validation,
+reference timing, seed, folds, validation selection,
 native LinearSVC C, batch size, epochs, hypothesis, data version and results root.
+
+Reserve the complete test set first, then split the training portion into
+fit and validation. E01 excludes the target from both. E02 preserves the
+entire target test half. E03 preserves the full held-out session. The
+validation size and selection rule remain open; no training authorized.
 
 The shared MATLAB alignment tools and GoodChannels label review now live in
 the clone. Synthetic alignment, Python input checks and notebook execution

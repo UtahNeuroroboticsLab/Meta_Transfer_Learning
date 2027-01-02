@@ -12,6 +12,8 @@ from src.tools.study import CONFIG, load_protocol
 def checked_plan(protocol, units):
     """Resolve opaque split IDs against the independently prepared eligible pool."""
     splits = protocol["splits"]
+    if splits["validation"]["source"] != "training_portion":
+        raise ValueError("Validation must come from the training portion")
     count = splits["folds_per_experiment"]
     assignments = splits["assignments"]
     if set(assignments) != set(DESIGNS) or count < 2:

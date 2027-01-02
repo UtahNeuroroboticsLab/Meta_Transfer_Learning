@@ -34,9 +34,15 @@ class RunnerTests(unittest.TestCase):
                              gesture_mapping=["a", "b"], exclusions=[],
                              metrics=dict(unit="trial", within_trial="peak_score", aggregation="unweighted_fold_mean_and_sample_sd"),
                              splits=dict(folds_per_experiment=3, half_split_unit="session",
+                                         validation={"source": "training_portion"},
                                          assignments=assignments, odd_extra="test"))
         self.enterContext(patch.object(run, "load_protocol", return_value=self.protocol))
         self.enterContext(patch.object(run.subprocess, "check_output", side_effect=[b"", "synthetic"]))
+
+    def test_no_validation_from_test(self):
+        self.protocol["splits"]["validation"]["source"] = "test"
+        with self.assertRaisesRegex(ValueError, "training portion"):
+            run.checked_plan(self.protocol, self.units)
 
     def test_peak_checks(self):
         examples = {"trial": {20: None, 10: None}}
