@@ -9,8 +9,13 @@ outputs, one every 5 ms. Synthetic checks cover background, explicit
 unknown masks, crossing pulses and incomplete tails. Input blocks never
 depend on labels. The old runner is blocked for continuous studies.
 
-Next: establish supervision for missed GoodChannels bursts (not known
-rest), tails and boundary events. Connect session labels, adapt the
+continuous_session preserves all waveform context. For both loss and
+scoring use only the returned rows, never compress time before inference.
+Mask the full trial for missing or clipped onset or no pulse on the
+continuous grid. Unannotated gaps are not verified background. Synthetic
+checks cover cross-block masking; prior trial counts are not new counts.
+
+Next: resolve tails and boundary events. Adapt the
 frozen decoder path to unshifted sequence BCE, keep alignment weights
 unchanged and implement matched LinearSVC histories. Review temporal
 padding and normalization for future context before comparing methods.

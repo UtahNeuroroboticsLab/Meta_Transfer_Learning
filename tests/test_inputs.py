@@ -12,6 +12,34 @@ from src.tools.evaluation import Unit
 
 
 class InputTests(unittest.TestCase):
+    def test_uncertain_trials_keep_signal_but_not_supervision(self):
+        window, _ = inputs.window_settings()
+        signal = np.ones((32000, 14), dtype=np.float32)
+        unit = Unit("p", "session", 0, 480000)
+
+        def trial(start, stop, burst):
+            labels = np.zeros((stop-start, 5), dtype=np.uint8)
+            if burst is not None:
+                labels[burst:burst+300, 2] = 1
+            return dict(start_idx=start, end_idx=stop, trainKin=labels, gesture=2,
+                        auto_label_metadata={"pre_pad_ms": 40})
+
+        trials = [trial(0, 225000, 1500), trial(225000, 255000, None),
+                  trial(255000, 270000, 0), trial(270000, 465000, 1500)]
+        with (patch.object(inputs, "_paths", return_value=("fake", "", "")),
+              patch.object(inputs.h5py, "File"),
+              patch.object(inputs, "_length", return_value=unit.stop),
+              patch.object(inputs, "model_partition", return_value=(signal, 0)),
+              patch.object(inputs, "_trials", return_value=trials)):
+            blocks = list(inputs.continuous_session(unit, window))
+        np.testing.assert_array_equal(np.concatenate([b.T for b, *_ in blocks]), signal)
+        for block, times, rows, targets in blocks:
+            known = (times < 15000) | ((times >= 18000) & (times < 31000))
+            np.testing.assert_array_equal(rows, np.flatnonzero(known))
+            self.assertEqual(targets.shape, (5, len(rows)))
+            self.assertEqual(targets[2].sum(), 8)
+            self.assertEqual(targets.sum(), 8)
+
     def test_reference_cap_per_gesture(self):
         prompts = pd.DataFrame({"name": ["a"] * 40 + ["b"] * 3})
         pairs = [(i, i + 1) for i in range(len(prompts))]

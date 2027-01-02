@@ -10,7 +10,8 @@ from .evaluation import Unit
 from .goodchannels import recording_paths
 from .preprocessing import model_partition
 from .study import legacy_settings, recording_registry, window_settings, neural_settings, gesture_mapping
-from .windows import labeled_windows, scoring_windows, trial_mask, _samples
+from .windows import (continuous_blocks, continuous_targets, labeled_windows,
+                      scoring_windows, trial_mask, _samples)
 
 
 def _paths(key):
@@ -78,6 +79,49 @@ def session_inventory():
                 raise ValueError("Session has no eligible trials")
             units[key] = unit
     return units, missing, (total, eligible, positives)
+
+
+def continuous_session(unit, window):
+    """Yield intact EMG, all timestamps, shared loss/score rows and targets.
+
+    Times are inclusive sample indices. Only annotated trials with a pulse
+    on the session grid establish known labels. Never infer rest in gaps.
+    """
+    if window["continuous"]["uncertain_intervals"] != "mask_full_trial":
+        raise ValueError("Undeclared uncertainty policy")
+    path, _, _ = _paths(unit.recording)
+    cfg = legacy_settings()
+    with h5py.File(path, "r") as f:
+        if unit.start != 0 or unit.stop != _length(f["data"], cfg):
+            raise ValueError("Expected a complete session")
+    signal, origin = model_partition(path, unit.start, unit.stop)
+    blocks = list(continuous_blocks(signal, window, partition_start=origin))
+    grid = np.concatenate([indices for _, indices in blocks])
+    valid = np.zeros(len(grid), dtype=bool)
+    pulses = []
+    step, remainder = divmod(cfg["fs"], window["sample_rate_hz"])
+    if remainder or not step:
+        raise ValueError("Invalid sample clock ratio")
+    for trial in _trials(unit):
+        first, mask = trial_mask(trial, cfg["fs"], window)
+        hits = np.flatnonzero(mask)
+        if not hits.size:
+            continue
+        # trial_mask uses exclusive bin ends; the decoder uses sample times.
+        start, stop = first + hits[0] + 1, first + hits[-1] + 2
+        stop = min(stop, (trial["end_idx"] + step - 1) // step)
+        lo, hi = np.searchsorted(grid, [start, stop])
+        if lo == hi:
+            continue
+        left, right = np.searchsorted(grid, [first, (trial["end_idx"] + step - 1) // step])
+        valid[left:right] = True
+        pulses.append((start, stop, trial["gesture"]))
+    offset = 0
+    for block, indices in blocks:
+        rows, targets = continuous_targets(indices, pulses, valid[offset:offset + len(indices)],
+                                           cfg["num_classes"])
+        yield block, indices, rows, targets
+        offset += len(indices)
 
 
 def session_examples(unit, window, *, scoring):
