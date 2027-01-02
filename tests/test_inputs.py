@@ -31,7 +31,14 @@ class InputTests(unittest.TestCase):
               patch.object(inputs, "_length", return_value=unit.stop),
               patch.object(inputs, "model_partition", return_value=(signal, 0)),
               patch.object(inputs, "_trials", return_value=trials)):
-            blocks = list(inputs.continuous_session(unit, window))
+            blocks, events = inputs.continuous_session(unit, window)
+            self.assertEqual(set(events), {("session", 0), ("session", 270000)})
+            # One 7.980–8.020 s pulse, with available labels on both sides.
+            crossing = trial(225000, 255000, 10800)
+            with patch.object(inputs, "_trials", return_value=[crossing]):
+                split, truth = inputs.continuous_session(unit, window)
+            self.assertEqual(truth, {("session", 225000): (15960, 16040, 2)})
+            self.assertEqual([y[2].sum() for _, _, _, y in split], [4, 2])
         np.testing.assert_array_equal(np.concatenate([b.T for b, *_ in blocks]), signal)
         for block, times, rows, targets in blocks:
             known = (times < 15000) | ((times >= 18000) & (times < 31000))

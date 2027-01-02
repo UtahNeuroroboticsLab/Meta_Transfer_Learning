@@ -19,7 +19,12 @@ Keep shorter final blocks at their actual length, without padding, when
 at least one decoder kernel fits. Synthetic tests cover 83 seconds and
 the 20/21-sample cutoff. Downstream models must honor the same grid.
 
-Next: resolve boundary events. Adapt the
+Boundary pulses supervise every available output in both blocks. Use
+the separate session event map for evaluation, one key per source trial.
+A synthetic 7.980–8.020 s pulse gave four and two positive timestamps
+across the decoder restart but only one reference event.
+
+Next: adapt the
 frozen decoder path to unshifted sequence BCE, keep alignment weights
 unchanged and implement matched LinearSVC histories. Review temporal
 padding and normalization for future context before comparing methods.

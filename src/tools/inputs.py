@@ -82,13 +82,18 @@ def session_inventory():
 
 
 def continuous_session(unit, window):
-    """Yield intact EMG, all timestamps, shared loss/score rows and targets.
+    """Return prepared blocks and a separate session-level evaluation map.
 
+    Each (recording, native trial start) maps to one (start, stop, gesture)
+    pulse on the model clock, even when multiple blocks contain positives.
+    Count these keys, not block-local rising edges. Never pass them to inference.
     Times are inclusive sample indices. Only annotated trials with a pulse
     on the session grid establish known labels. Never infer rest in gaps.
     """
     if window["continuous"]["uncertain_intervals"] != "mask_full_trial":
         raise ValueError("Undeclared uncertainty policy")
+    if window["continuous"]["boundary_events"] != "one_per_source_trial":
+        raise ValueError("Unsupported boundary event policy")
     path, _, _ = _paths(unit.recording)
     cfg = legacy_settings()
     with h5py.File(path, "r") as f:
@@ -100,7 +105,7 @@ def continuous_session(unit, window):
         raise ValueError("Session too short for a single decoder output")
     grid = np.concatenate([indices for _, indices in blocks])
     valid = np.zeros(len(grid), dtype=bool)
-    pulses = []
+    events = {}
     step, remainder = divmod(cfg["fs"], window["sample_rate_hz"])
     if remainder or not step:
         raise ValueError("Invalid sample clock ratio")
@@ -117,13 +122,15 @@ def continuous_session(unit, window):
             continue
         left, right = np.searchsorted(grid, [first, (trial["end_idx"] + step - 1) // step])
         valid[left:right] = True
-        pulses.append((start, stop, trial["gesture"]))
+        events[unit.recording, trial["start_idx"]] = (start, stop, trial["gesture"])
+    prepared = []
     offset = 0
     for block, indices in blocks:
-        rows, targets = continuous_targets(indices, pulses, valid[offset:offset + len(indices)],
-                                           cfg["num_classes"])
-        yield block, indices, rows, targets
+        rows, targets = continuous_targets(
+            indices, events.values(), valid[offset:offset + len(indices)], cfg["num_classes"])
+        prepared.append((block, indices, rows, targets))
         offset += len(indices)
+    return prepared, events
 
 
 def session_examples(unit, window, *, scoring):

@@ -102,6 +102,7 @@
         "task_loss": "binary_cross_entropy_with_logits",
         "detection_thresholds": null,
         "event_matching": null,
+        "boundary_events": "one_per_source_trial",
         "uncertain_intervals": "mask_full_trial",
         "tail_policy": "keep_unpadded_if_decodable"
       },
