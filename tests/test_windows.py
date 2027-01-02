@@ -2,12 +2,35 @@ import unittest
 import numpy as np
 
 from src.tools.study import window_settings
+from src.tools.windows import continuous_blocks, continuous_targets
 from src.tools.windows import scoring_windows, labeled_windows, trial_mask, trial_windows, svm_features, fit_feature_scaler
 
 
 class WindowTests(unittest.TestCase):
     def setUp(self):
         self.window, self.features = window_settings()
+
+    def test_continuous_grid_and_supervision(self):
+        signal = np.zeros((32007, 14), dtype=np.float32)
+        first, second, tail = continuous_blocks(signal, self.window, partition_start=100)
+        self.assertEqual(first[0].shape, (14, 16000))
+        np.testing.assert_array_equal(first[1], np.arange(120, 16100, 10))
+        self.assertEqual(len(first[1]), 1598)
+        self.assertEqual(second[1][0], 16120)
+        self.assertEqual(tail[0].shape, (14, 7))
+        self.assertFalse(tail[1].size)
+        mask = np.ones(1598, dtype=bool)
+        mask[0] = False
+        pulses = [(200, 280, 2), (16080, 16160, 4)]
+        rows, y = continuous_targets(first[1], pulses, mask, 5)
+        self.assertEqual(rows[0], 1)
+        self.assertFalse(y[:, 0].any())
+        np.testing.assert_array_equal(y.sum(axis=1), [0, 0, 8, 0, 2])
+        mask[0] = True
+        _, z = continuous_targets(second[1], pulses, mask, 5)
+        self.assertEqual(z[4].sum(), 4)
+        with self.assertRaises(ValueError):
+            continuous_targets(first[1], pulses, mask[:-1], 5)
 
     def test_grid_padding_and_label_gap(self):
         signal = np.arange(1200, dtype=np.float32)[:, None]

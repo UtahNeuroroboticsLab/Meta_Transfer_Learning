@@ -1,6 +1,25 @@
 # Current task
 
-Experimental branch only: evaluate GoodChannels timing before any merge. No training authorized. The earlier Nov 25 run remains paused.
+Active decision: fully continuous offline decoding for both models on
+identical eight-second blocks, including background. No training authorized.
+The previous trial-only implementation remains on codex/goodchannels-labels.
+
+Shared input grid implemented: 16,000 samples, 1,598 unshifted Meta
+outputs, one every 5 ms. Synthetic checks cover background, explicit
+unknown masks, crossing pulses and incomplete tails. Input blocks never
+depend on labels. The old runner is blocked for continuous studies.
+
+Next: establish supervision for missed GoodChannels bursts (not known
+rest), tails and boundary events. Connect session labels, adapt the
+frozen decoder path to unshifted sequence BCE, keep alignment weights
+unchanged and implement matched LinearSVC histories. Review temporal
+padding and normalization for future context before comparing methods.
+Set detection thresholds on validation only. Retain paired trial accuracy
+and separately measure misses and false activations during continuous
+evaluation; agree on matching and denominators first. Meta CLER alone
+does not count all unmatched events. No real-time performance claim.
+
+## Prior implementation and inherited study decisions
 
 The active registry contains six distinct participants across six datasets (39 sessions). See study_config.json for IDs and AGENTS.md for the three standard comparisons. Do not infer identities for future datasets.
 

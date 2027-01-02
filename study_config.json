@@ -96,6 +96,15 @@
       "normalization": "none"
     },
     "windowing": {
+      "continuous": {
+        "sequence_ms": 8000,
+        "decoder_kernel_samples": 21,
+        "task_loss": "binary_cross_entropy_with_logits",
+        "detection_thresholds": null,
+        "event_matching": null,
+        "uncertain_intervals": null,
+        "tail_policy": null
+      },
       "sample_rate_hz": 2000,
       "context_ms": 1000,
       "stride_ms": 5,

@@ -55,6 +55,8 @@ def run_paired(name, units, prepare, *, checkpoint, reference, device):
 def run(name, units, prepare, neural, baseline, *, baseline_name="Linear SVM"):
     """Prepare once per fold. Model callbacks receive no test truth."""
     protocol = load_protocol()
+    if "continuous" in protocol.get("windowing", {}):
+        raise ValueError("Continuous decoding requires event evaluation, not trial-only scoring")
     if (protocol["metrics"]["unit"] != "trial" or
             protocol["metrics"]["within_trial"] != "peak_score"):
         raise ValueError("Expected trial accuracy with peak scoring")

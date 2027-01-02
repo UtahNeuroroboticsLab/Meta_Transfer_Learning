@@ -9,6 +9,49 @@ def _samples(ms, hz):
     return int(count)
 
 
+def continuous_blocks(signal, settings, *, partition_start):
+    """One contiguous partition, no event information. Return absolute sample
+    indices (inclusive) for Meta's unshifted outputs. Expose short tails rather
+    than silently dropping or padding them; an empty grid means no valid output.
+    """
+    cfg = settings["continuous"]
+    hz = settings["sample_rate_hz"]
+    size = _samples(cfg["sequence_ms"], hz)
+    stride = _samples(settings["stride_ms"], hz)
+    kernel = cfg["decoder_kernel_samples"]
+    signal = np.asarray(signal)
+    if (signal.ndim != 2 or not signal.size or not np.isfinite(signal).all()
+            or not isinstance(partition_start, (int, np.integer)) or partition_start < 0
+            or not 0 < kernel <= size or size % stride):
+        raise ValueError("Invalid continuous partition or decoder grid")
+    for start in range(0, len(signal), size):
+        block = signal[start:start + size]
+        indices = partition_start + start + np.arange(kernel - 1, len(block), stride)
+        yield block.T, indices
+
+
+def continuous_targets(indices, pulses, valid, classes):
+    """Map absolute [start, stop) pulses to the grid, separately from inference.
+
+    The caller must distinguish verified background from unknown labels.
+    Return only supervised rows and their indices into the model output.
+    """
+    indices, valid = np.asarray(indices), np.asarray(valid)
+    if (indices.ndim != 1 or indices.dtype.kind not in "iu" or
+            np.any(indices[1:] <= indices[:-1]) or valid.shape != indices.shape
+            or valid.dtype != np.bool_ or classes < 1):
+        raise ValueError("Invalid output grid or supervision mask")
+    rows = np.flatnonzero(valid)
+    targets = np.zeros((classes, len(rows)), dtype=np.float32)
+    times = indices[rows]
+    for start, stop, gesture in pulses:
+        if not 0 <= start < stop or not 0 <= gesture < classes:
+            raise ValueError("Invalid gesture pulse")
+        lo, hi = np.searchsorted(times, [start, stop])
+        targets[gesture, lo:hi] = 1
+    return rows, targets
+
+
 def trial_mask(trial, source_hz, settings):
     """Mask each complete EMG bin by its exclusive endpoint on the native clock."""
     if settings["class_source"] != "gesture":

@@ -38,6 +38,11 @@ class RunnerTests(unittest.TestCase):
         self.enterContext(patch.object(run, "load_protocol", return_value=self.protocol))
         self.enterContext(patch.object(run.subprocess, "check_output", side_effect=[b"", "synthetic"]))
 
+    def test_trial_runner_rejects_continuous_protocol(self):
+        self.protocol["windowing"] = {"continuous": {}}
+        with self.assertRaisesRegex(ValueError, "Continuous decoding"):
+            run.run("continuous", self.units, None, None, None)
+
     def test_peak_checks(self):
         examples = {"trial": {20: None, 10: None}}
         tied = {20: [2, -1], 10: [-1, 2]}
@@ -77,6 +82,7 @@ class RunnerTests(unittest.TestCase):
         from src.tools.study import _read_config
 
         protocol = _read_config()["protocol"]
+        del protocol["windowing"]["continuous"]  # Legacy trial-only fixture.
         protocol.update({k: self.protocol[k] for k in ("seed", "data_version", "exclusions",
                          "recording_to_participant", "splits")})
         protocol["methods"]["baseline"]["C"] = 1.
